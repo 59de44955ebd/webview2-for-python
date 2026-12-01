@@ -48,6 +48,7 @@ def on_proxy_set(error_code, res):
 def set_proxy(config_dict):
     backend_webview.execute_js(f"browser.proxy.settings.set({json.dumps(config_dict)}, function() {{}})", on_proxy_set)
 
+# An exposed functions 'foo' can be called by JS code inside the webview as python.foo(...)
 webview.expose('set_proxy', lambda scheme, host, port:
         set_proxy({
           "value": {

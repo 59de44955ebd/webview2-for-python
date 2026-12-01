@@ -15,7 +15,28 @@ Toolkit WinApp, which is included in the repository as companion package, can be
 
 ## Documentation
 
-Not yet. For the Python API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](demos/). For the underlying WebView2 COM APIs check out [interfaces.py](src/webview2/interfaces.py), [WebView2.h](doc/WebView2.h) and Microsoft's [Online Reference](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/?view=webview2-1.0.4314.35).
+There is no full documention yet. For the Python API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](demos/). For the underlying WebView2 COM APIs check out [interfaces.py](src/webview2/interfaces.py), [WebView2.h](doc/WebView2.h) and Microsoft's [Online Reference](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/?view=webview2-1.0.4314.35).
+
+### Some concepts
+
+* WebView2 controls are wrapped by class `WebView2` which provides various methods and properties. If needed, the internal interfaces `ICoreWebView2` and `ICoreWebView2Controller` can be accessed via `webview_instance._webview` and `webview_instance._controller`.
+
+* Asynchronous methods are implemented via callbacks that are passed to the method. For some methods the callback is optional, for some it is mandatory (because calling the method otherwise wouldn't make sense).
+
+* Event registration is implemented by a simple `connect`/`disconnect` mechanism which allows to connect/disconnect events to callbacks:
+  ```python
+  webview_instance.connect(EVENT.WEBVIEW_READY, on_webview_ready)
+  webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
+  ...
+  ```
+* Browser frames are wrapped by class `Frame` which provides a subset of the methods and events of class `WebView2`.
+
+* `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is availble via `webview_instance.environment`.
+
+* `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is availble via `webview_instance.profile`.
+
+* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as `python.<functionname>(...)` inside the JS world. This is implemented by using the Web Message API and the injection of a global `python` JS object.
+
 
 ## Minimal Examples
 
