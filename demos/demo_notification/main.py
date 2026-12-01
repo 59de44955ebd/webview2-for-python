@@ -1,7 +1,7 @@
 from winapp.mainwin import MainWin
 from webview2.embed.winapp import *
 
-main = MainWin(window_title = 'WebView2')
+main = MainWin(window_title = 'Notification Demo')
 
 webview = WebView2(
     main,
