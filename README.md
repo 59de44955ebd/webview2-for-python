@@ -155,7 +155,7 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   ```python
   # error_code is only about chromium errors, not JS errors, and therefor it's usually 0.
   # We instead have to use args - an ICoreWebView2ExecuteScriptResult instance - to 
-  # check if any exception occured.
+  # check if an exception was raised.
   def on_foo(error_code, args):
     if args.get_Succeeded():
         # Print the result
@@ -167,7 +167,7 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   webview_instance.execute_js_with_result("foo()", on_foo)
   ```
 
-  To resolve promises returned by asynchronous JS function instead use `resolve_js`:
+* To resolve promises returned by asynchronous JS functions instead use `resolve_js`:
   ```python
   webview_instance.resolve_js("someAsyncFunction()", 
         lambda result: print(result))
