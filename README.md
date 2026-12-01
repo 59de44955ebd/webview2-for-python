@@ -29,6 +29,13 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
   ...
   ```
+  Currently 42 event types are available. `WEBVIEW_READY` is the only event that doesn't pass anything to the provided callback, for all other events exactly 2 arguments are passed, which depending on the event are either `sender, args` or `error_code, args`. In the latter case, an error_code of 0 means success.
+
+  For the list of available events see class `EVENT` in [\_\_init\_\_.py](src/webview2/__init__.py) or use this:
+  ```python
+  from webview2 import EVENT
+  dir(EVENT)
+  ```
 * Browser frames are wrapped by class `Frame` which provides a subset of the methods and events of class `WebView2`.
 
 * `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is available via `webview_instance.environment`.
