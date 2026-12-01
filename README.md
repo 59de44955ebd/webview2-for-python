@@ -64,6 +64,9 @@ Toolkit WinApp, which is included in the repository as companion package, can be
     from webview2.embed.pyqt5 import WebView2
 
     app = QApplication([])
+    # Instead of embedding the WebView2 widget into a QMainWindow
+    # we here use it as top-level widget (i.e. window).
+    # This only works for the Qt wrappers.
     webview = WebView2(url = 'https://startpage.com/')
     webview.widget.resize(1024, 768)
     webview.widget.show()
@@ -77,6 +80,9 @@ Toolkit WinApp, which is included in the repository as companion package, can be
     from webview2.embed.pyqt6 import WebView2
 
     app = QApplication([])
+    # Instead of embedding the WebView2 widget into a QMainWindow
+    # we here use it as top-level widget (i.e. window).
+    # This only works for the Qt wrappers.
     webview = WebView2(url = 'https://startpage.com/')
     webview.widget.resize(1024, 768)
     webview.widget.show()
@@ -90,6 +96,9 @@ Toolkit WinApp, which is included in the repository as companion package, can be
     from webview2.embed.pyside6 import WebView2
 
     app = QApplication([])
+    # Instead of embedding the WebView2 widget into a QMainWindow
+    # we here use it as top-level widget (i.e. window).
+    # This only works for the Qt wrappers.
     webview = WebView2(url = 'https://startpage.com/')
     webview.widget.resize(1024, 768)
     webview.widget.show()
