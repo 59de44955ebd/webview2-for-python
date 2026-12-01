@@ -1,0 +1,13 @@
+{
+  "name": "Dummy",
+  "description": "Dummy",
+  "version": "0.0.1",
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq2sItbHWWU4HVG/btDHWvSjXILKbsK3hN+SQjiyGt9mI2Lel2PsM4n1kNbywrVvi6Z+xzh9OE5B1u4Xd9Bc8tfc0mUT4JJ8P61MnystRAFMlBll3HygW20mxX6iq2N41Jou+9pOU3WqLq/M9U5nKl3FXYzfN/EhyUwG60Ev6zNiLgQ+Ezj8cIQU4apm8SNmY8Z+/A8B5xWOn7lsTlMe6Gg226fzJF4yY72byncgkKg+LnJ/jcHhB9M6uXDXP5Ptp1a6mcvfbs2hswrQ47nCdGX2In8Wz0e6lxRy3benZVI3RtgA0jZV18ZLdfv4rM57FAkn2v1QDnqUmAaa0OqfR2wIDAQAB",
+  "permissions": [
+    "proxy"
+  ],
+  "action": {
+    "default_popup": "index.html"
+  }
+}

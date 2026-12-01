@@ -1,43 +1,143 @@
 # WebView2-for-Python
 
-WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium.
+WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium. It does not implement the complete API, but mayor parts of it (see [interfaces.py](src/webview2/interfaces.py) for all implemented classes). WebView2-for-Python depends on [comtypes_min](src/comtypes_min), a simplified and reduced version of the comtypes package.
 
-It can either be used in [standalone mode](src/demos/demo_standalone/) or embedded into common GUI toolkits, simple wrappers are provided for the following toolkits:
-* [PyQt5](src/demos/demo_pyqt5/)
-* [PyQt6](src/demos/demo_pyqt6/)
-* [PySide6](src/demos/demo_pyside6/)
-* [Tkinter](src/demos/demo_tkinter/)
-* [WinApp](src/demos/demo_winapp/) (my own Windows API toolkit with dark mode support)
-* [WinForms](src/demos/demo_winforms/) (Windows Forms)
-* [wxPython](src/demos/demo_wxpython/)  (wxWidgets)
+WebView2 controls can be embedded into anything that has a window handle (HWND). For the following GUI toolkits simple [wrappers](src/webview2/embed) are provided:
 
-## Usage
+* [WinApp](src/winapp/) (my own Windows API toolkit with dark mode support)
+* [Windows Forms](https://pypi.org/project/pythonnet/) (via pythonnet)
+* [wxWidgets](https://pypi.org/project/wxPython/) (via wxPython)
+* [PyQt5](https://pypi.org/project/PyQt5/)
+* [PyQt6](https://pypi.org/project/PyQt6/)
+* [PySide6](https://pypi.org/project/PySide6/)
 
-Minimal code, standalone mode:
+Toolkit WinApp, which is included in the repository as companion package, can be used to create small standalone applications without external requirements.
 
-```python
-from webview2.standalone import *
+## Documentation
 
-webview = WebView2(url='https://www.google.com/')
-webview.set_focus()
-webview.run()
-```
-For the API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](src/demos/).
+Not yet. For the Python API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](demos/). For the underlying WebView2 COM APIs check out [interfaces.py](src/webview2/interfaces.py), [WebView2.h](doc/WebView2.h) and Microsoft's [Online Reference](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/?view=webview2-1.0.4314.35).
+
+## Minimal Examples
+
+* WinApp:
+    ```python
+    from winapp.mainwin import MainWin
+
+    from webview2.embed.winapp import WebView2
+
+    main = MainWin(window_title = 'WebView2')
+    webview = WebView2(main, url = 'https://startpage.com/')
+    main.show()
+    main.run()
+    ```
+
+* Windows Forms:
+    ```python
+    import clr
+    import System
+    clr.AddReference('System.Windows.Forms')
+    import System.Windows.Forms as WinForms
+    from System.Drawing import Size
+
+    from webview2.embed.winforms import WebView2
+
+    main = WinForms.Form()
+    main.Text = 'WebView2'
+    main.Size = Size(1024, 768)
+    webview = WebView2(main, url = 'https://startpage.com/')
+    WinForms.Application.Run(main)
+    ```
+
+* wxPython:
+    ```python
+    import wx
+
+    from webview2.embed.wxpython import WebView2
+
+    app = wx.App()
+    main = wx.Frame(None, -1, title = 'WebView2', size = (1024, 768))
+    webview = WebView2(main, url = 'https://startpage.com/')
+    main.Show()
+    app.MainLoop()
+    ```
+
+* PyQt5:
+    ```python
+    from PyQt5.QtWidgets import QApplication
+
+    from webview2.embed.pyqt5 import WebView2
+
+    app = QApplication([])
+    webview = WebView2(url = 'https://startpage.com/')
+    webview.widget.resize(1024, 768)
+    webview.widget.show()
+    app.exec()
+    ```
+
+* PyQt6:
+    ```python
+    from PyQt6.QtWidgets import QApplication
+
+    from webview2.embed.pyqt6 import WebView2
+
+    app = QApplication([])
+    webview = WebView2(url = 'https://startpage.com/')
+    webview.widget.resize(1024, 768)
+    webview.widget.show()
+    app.exec()
+    ```
+
+* PySide6:
+    ```python
+    from PySide6.QtWidgets import QApplication
+
+    from webview2.embed.pyside6 import WebView2
+
+    app = QApplication([])
+    webview = WebView2(url = 'https://startpage.com/')
+    webview.widget.resize(1024, 768)
+    webview.widget.show()
+    app.exec()
+    ```
+
+## Demos
+
+### 1.) Custom Scheme Demo
+
+This [demo](demos/demo_custom_scheme) shows how to register the custom scheme `res://` and use it to load web resources that are embedded into the frozen .exe file as binary resource. A local web root folder containing various files and subfolders is packed as `.tar.gz` archive that is then embedded as `RCDATA` resource.
+
+### 2.) Drop Demo
+
+Simple [demo](demos/demo_drop) that shows how to handle drop events and forward them from WebView2 to Python.
+
+### 3.) Extension Demo
+
+Simple [demo](demos/demo_extension) that shows how to load a local (dummy) extension and use it in a second (hidden) webview to access APIs that are only available for extensions, not for frontend JS code. In this example we use it to allow to change the current proxy settings at runtime.
+
+### 4.) MapViewer Demo
+
+A desktop application implemented for all 6 supported GUI toolkits:
+* [MapViewer WinApp](demos/demo_mapviewer_winapp)
+* [MapViewer WinForms](demos/demo_mapviewer_winforms/)
+* [MapViewer wxPython](demos/demo_mapviewer_wxpython/)
+* [MapViewer PyQt5](demos/demo_mapviewer_pyqt5/)
+* [MapViewer PyQt6](demos/demo_mapviewer_pyqt6/)
+* [MapViewer PySide6](demos/demo_mapviewer_pyside6/)
+
+It has the following features:
+* Theme support (light/dark mode)
+* Fullscreen support
+* Print
+* Save as PDF
+* Save as image
+
+*MapViewer (WinApp) running in Windows 11 (dark mode)*
+![](screenshots/mapviewer_win11_dark.png)
+
+### 4.) Notification Demo
+
+Simple [demo](demos/demo_notification) that shows how to use the Notification API.
 
 ## Loader
 
-The standard way to initialize WebView2 is to use the `WebView2Loader.dll` that comes with Microsofts's WebView2 SDK. WebView2-for-Python instead uses a [custom loader.dll](loader/). The reason for this is that this small loader.dll allows to use `CreateCoreWebView2EnvironmentWithOptions()` and pass an instance of `CoreWebView2EnvironmentOptions` to it, which requires [WRL](https://learn.microsoft.com/en-us/cpp/cppcx/wrl/windows-runtime-cpp-template-library-wrl) and therefor is hardly possible to implement in plain C or Python/ctypes/libffi code. In particular the `loader.dll` activates support of browser extensions in the used environment.
-
-## Some showcase projects
-
-* [vidfind](https://github.com/59de44955ebd/vidfind) - a command line tool for finding and playing online movies. Sniffes requests to detect HLS streaming URLs.
-* [SMP](https://github.com/59de44955ebd/SMP) - a desktop media player that uses WebView2 as one of its media engines.
-* [LottieView](https://github.com/59de44955ebd/LottieView) - a simple and small desktop viewer/player for [Lottie](https://en.wikipedia.org/wiki/Lottie_(file_format)) animation files.
-* [PakEdit](https://github.com/59de44955ebd/PakEdit) - a simple viewer and editor for `.pak` resource files of Chromium-based browsers
-* [wrender](https://github.com/59de44955ebd/wrender) - a command-line tool for rendering `.svg` and other inputs using a headless WebView2
-* [SimpleBrowser](https://github.com/59de44955ebd/SimpleBrowser) - a simple and small multi-tab desktop web browser (still work in progress).
- 
-## Screenshots
-
-*demo_standalone running in Windows 11 (dark mode)*
-![](screenshots/webview2-standalone-win11-dark.png)
+The standard way to initialize WebView2 is to use the `WebView2Loader.dll` that comes with Microsofts's WebView2 SDK. WebView2-for-Python instead uses a [custom loader.dll](loader/). The reason for this is that this loader.dll allows to use `CreateCoreWebView2EnvironmentWithOptions()` and pass an instance of `CoreWebView2EnvironmentOptions` to it, which requires [WRL](https://learn.microsoft.com/en-us/cpp/cppcx/wrl/windows-runtime-cpp-template-library-wrl) and therefor is hardly possible to implement in plain C or Python/ctypes/libffi code. In particular the `loader.dll` activates support of browser extensions in the used environment. It also allows to register a custom scheme like e.g. `res://`.

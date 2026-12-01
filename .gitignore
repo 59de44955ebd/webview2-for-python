@@ -7,11 +7,9 @@
 /loader/ARM64/
 /loader/Win32/
 /loader/x64/
-/nsis/
+profile/
 /releases/
-/src/_min.py
 /stuff/
-/test_files/
 /_make_all.cmd
 /*.spec
 _backup.rar

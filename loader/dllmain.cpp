@@ -12,6 +12,10 @@ LOADER_API HRESULT CreateEnvironmentWithOptions(
 	LPCWSTR additionalBrowserArguments,
 	LPCWSTR language,
 	BOOL browserExtensionsEnabled,
+
+	LPCWSTR customScheme,
+	//BOOL customSchemeHasAuthorityComponent,
+
 	ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler * handler
 )
 {
@@ -25,6 +29,21 @@ LOADER_API HRESULT CreateEnvironmentWithOptions(
 
 	options->put_AreBrowserExtensionsEnabled(browserExtensionsEnabled);
 
+	if (customScheme)
+	{
+		Microsoft::WRL::ComPtr<ICoreWebView2EnvironmentOptions4> options4;
+		if (options.As(&options4) == S_OK)
+		{
+			auto customSchemeRegistration = Microsoft::WRL::Make<CoreWebView2CustomSchemeRegistration>(customScheme);
+			customSchemeRegistration->put_TreatAsSecure(TRUE);
+			//customSchemeRegistration->put_HasAuthorityComponent(customSchemeHasAuthorityComponent);
+			ICoreWebView2CustomSchemeRegistration* registrations[1] = {
+				customSchemeRegistration.Get()
+			};
+			options4->SetCustomSchemeRegistrations(1, static_cast<ICoreWebView2CustomSchemeRegistration**>(registrations));
+		}
+	}
+
 	return CreateCoreWebView2EnvironmentWithOptions(
 		browserExecutableFolder,
 		userDataFolder,
@@ -34,7 +53,7 @@ LOADER_API HRESULT CreateEnvironmentWithOptions(
 	return 0;
 }
 
-BOOL APIENTRY DllMain(HMODULE, DWORD  ul_reason_for_call, LPVOID)
+BOOL APIENTRY DllMain(HMODULE, DWORD, LPVOID)
 {
 	//switch (ul_reason_for_call)
 	//{

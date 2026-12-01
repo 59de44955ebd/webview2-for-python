@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebView2 App</title>
+    <meta name="color-scheme" content="light dark">
+    <script src="/main.js"></script>
+  </head>
+
+  <body>
+    <main class="container">
+      <h1>Welcome to WebView2 for Python</h1>
+
+      <div class="row">
+        <a href="https://python.org" target="_blank">
+          <img src="/assets/python.svg" class="logo python">
+        </a>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
+          <img src="/assets/javascript.svg" class="logo vanilla">
+        </a>
+      </div>
+
+      <form class="row" id="greet-form">
+        <input id="greet-input" placeholder="Enter a name...">
+        <button type="submit">Greet</button>
+      </form>
+      <p id="greet-msg"></p>
+    </main>
+
+  </body>
+</html>
