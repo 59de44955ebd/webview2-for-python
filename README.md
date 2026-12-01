@@ -13,45 +13,6 @@ WebView2 controls can be embedded into anything that has a window handle (HWND).
 
 Toolkit WinApp, which is included in the repository as companion package, can be used to create small standalone applications without external requirements.
 
-## Documentation
-
-There is no full documention yet. For the Python API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](demos/). For the underlying WebView2 COM APIs check out [interfaces.py](src/webview2/interfaces.py), [WebView2.h](doc/WebView2.h) and Microsoft's [Online Reference](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/?view=webview2-1.0.4314.35).
-
-### Some concepts
-
-* WebView2 controls are wrapped by class `WebView2` which provides various methods and properties. If needed, the internal interfaces `ICoreWebView2` and `ICoreWebView2Controller` can be accessed via `webview_instance._webview` and `webview_instance._controller`.
-
-* Asynchronous methods are implemented via callbacks that are passed to the method. For some methods the callback is optional, for some it is mandatory (because calling the method otherwise wouldn't make sense).
-
-* Event registration is implemented by a simple `connect`/`disconnect` mechanism which allows to connect/disconnect events to callbacks:
-  ```python
-  webview_instance.connect(EVENT.WEBVIEW_READY, on_webview_ready)
-  webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
-  ...
-  ```
-  Currently 42 event types are available. `WEBVIEW_READY` is the only event that doesn't pass anything to the provided callback, for all other events exactly 2 arguments are passed, which depending on the event are either `sender, args` or `error_code, args`. In the latter case, an error_code of 0 means success.
-
-  For the list of available events see class `EVENT` in [\_\_init\_\_.py](src/webview2/__init__.py) or use this:
-  ```python
-  from webview2 import EVENT
-  dir(EVENT)
-  ```
-* Browser frames are wrapped by class `Frame` which provides a subset of the methods and events of class `WebView2`.
-
-* `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is available via `webview_instance.environment`.
-
-* `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is available via `webview_instance.profile`.
-
-* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as methods of a global `python` object inside the JS world. This is implemented by using the Web Message API and JS code that is (optionally) injected into every web page.
-  ```python
-  # python
-  webview_instance.expose('sum', lambda *args: sum(args))
-  ```
-  ```javascript
-  // javascript
-  python.sum(1, 2, 3).then(result => alert(result)); // 6
-  ```
-
 ## Minimal Examples
 
 * WinApp:
@@ -134,6 +95,74 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
     webview.widget.show()
     app.exec()
     ```
+
+## Documentation
+
+There is no full documention yet. For the Python API check out [\_\_init\_\_.py](src/webview2/__init__.py) and the various [demos](demos/). For the underlying WebView2 COM APIs check out [interfaces.py](src/webview2/interfaces.py), [WebView2.h](doc/WebView2.h) and Microsoft's [Online Reference](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/?view=webview2-1.0.4314.35).
+
+### Some concepts
+
+* WebView2 controls are wrapped by class `WebView2` which provides various methods and properties. If needed, the internal interfaces `ICoreWebView2` and `ICoreWebView2Controller` can be accessed via `webview_instance._webview` and `webview_instance._controller`.
+
+* Asynchronous methods are implemented via callbacks that are passed to the method. For some methods the callback is optional, for some it is mandatory (because calling the method otherwise wouldn't make sense).
+
+* Event registration is implemented by a simple `connect`/`disconnect` mechanism which allows to connect/disconnect events to callbacks:
+  ```python
+  webview_instance.connect(EVENT.WEBVIEW_READY, on_webview_ready)
+  webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
+  ...
+  ```
+  Currently 42 event types are available. `WEBVIEW_READY` is the only event that doesn't pass anything to the provided callback, for all other events exactly 2 arguments are passed, which depending on the event are either `sender, args` or `error_code, args`. In the latter case, an error_code of 0 means success.
+
+  For the list of available events see class `EVENT` in [\_\_init\_\_.py](src/webview2/__init__.py) or use this:
+  ```python
+  from webview2 import EVENT
+  dir(EVENT)
+  ```
+* Browser frames are wrapped by class `Frame` which provides a subset of the methods and events of class `WebView2`.
+
+* `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is available via `webview_instance.environment`.
+
+* `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is available via `webview_instance.profile`.
+
+* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as methods of a global `python` object inside the JS world. This is implemented by using the Web Message API and JS code that is (optionally) injected into every web page.
+  ```python
+  # python
+  webview_instance.expose('sum', lambda *args: sum(args))
+  ```
+  ```javascript
+  // javascript
+  python.sum(1, 2, 3).then(result => alert(result)); // 6
+  ```
+
+* To return synchronous results from JS to Python simply pass a callback to `execute_js`:
+  ```python
+  webview_instance.execute_js("eval('1+2')", 
+        lambda error_code, result: print(result))
+  ```
+  
+  Note that `execute_js` does not provide any infos if a JS exception occured. If you must handle exceptions, you can use `execute_js_with_result` instead:
+
+  ```python
+  # error_code is only about chromium errors, not JS errors, and therefor it's usually 0.
+  # We instead have to use args - an ICoreWebView2ExecuteScriptResult instance - to 
+  # check if any exception occured.
+  def on_foo(error_code, args):
+    if args.get_Succeeded():
+        # Print the result
+        print(json.loads(args.get_ResultAsJson()))
+    else:
+        # Print details about the exception
+        print(json.loads(args.get_Exception().get_ToJson()))
+
+  webview_instance.execute_js_with_result("foo()", on_foo)
+  ```
+
+  To resolve promises returned by asynchronous JS function instead use `resolve_js`:
+  ```python
+  webview_instance.resolve_js("someAsyncFunction()", 
+        lambda result: print(result))
+  ```
 
 ## Demos
 
