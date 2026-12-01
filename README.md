@@ -31,12 +31,19 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   ```
 * Browser frames are wrapped by class `Frame` which provides a subset of the methods and events of class `WebView2`.
 
-* `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is availble via `webview_instance.environment`.
+* `ICoreWebView2Environment` is wrapped by class `Environment`. The current environment is available via `webview_instance.environment`.
 
-* `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is availble via `webview_instance.profile`.
+* `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is available via `webview_instance.profile`.
 
-* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as `python.<functionname>(...)` inside the JS world. This is implemented by using the Web Message API and the injection of a global `python` JS object.
-
+* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as methods of a global `python` object inside the JS world. This is implemented by using the Web Message API and JS code that is (optionally) injected into every web page.
+  ```python
+  # python
+  webview_instance.expose('sum', lambda *args: sum(args))
+  ```
+  ```javascript
+  // javascript
+  python.sum(1, 2, 3).then(result => alert(result)); // 6
+  ```
 
 ## Minimal Examples
 
