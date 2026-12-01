@@ -877,6 +877,11 @@ class ICoreWebView2PrintSettings(IUnknown):
     _iid_ = GUID('{377f3721-c74e-48ca-8db1-df68e51d60e2}')
     _idlflags_ = []
 
+class ICoreWebView2PrintSettings2(ICoreWebView2PrintSettings):
+    _case_insensitive_ = True
+    _iid_ = GUID('{CA7F0E1F-3484-41D1-8C1A-65CD44A63F8D}')
+    _idlflags_ = []
+
 class ICoreWebView2PrintToPdfCompletedHandler(IUnknown):
     _case_insensitive_ = True
     _iid_ = GUID('{ccf1ef04-fd8e-4d5f-b2de-0983e41b8c36}')
@@ -3211,6 +3216,16 @@ ICoreWebView2PrintSettings._methods_ = [
 
     COMMETHOD([], HRESULT, 'put_FooterUri',
         ( ['in'], LPCWSTR, 'footerUri' )),
+]
+
+ICoreWebView2PrintSettings2._methods_ = [
+    COMMETHOD([], HRESULT, 'get_PageRanges',
+        ( ['retval', 'out'], POINTER(LPWSTR), 'value' )),
+
+    COMMETHOD([], HRESULT, 'put_PageRanges',
+        ( ['in'], LPCWSTR, 'value' )),
+
+    # ...
 ]
 
 ICoreWebView2PrintToPdfCompletedHandler._methods_ = [

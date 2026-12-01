@@ -4,14 +4,14 @@ WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https:
 
 WebView2 controls can be embedded into anything that has a window handle (HWND). For the following GUI toolkits simple [wrappers](src/webview2/embed) are provided:
 
-* [WinApp](src/winapp/) (my own Windows API toolkit with dark mode support)
+* [WinApp](https://github.com/59de44955ebd/winapp) (my own simple Windows API GUI toolkit with dark mode support)
 * [Windows Forms](https://pypi.org/project/pythonnet/) (via pythonnet)
 * [wxWidgets](https://pypi.org/project/wxPython/) (via wxPython)
 * [PyQt5](https://pypi.org/project/PyQt5/)
 * [PyQt6](https://pypi.org/project/PyQt6/)
 * [PySide6](https://pypi.org/project/PySide6/)
 
-Toolkit WinApp, which is included in the repository as companion package, can be used to create small standalone applications without external requirements.
+Toolkit `WinApp`, which together with `comtypes_min` is included in the repository as companion package, can be used to create realtively small standalone applications without external dependancies.
 
 ## Minimal Examples
 

@@ -398,6 +398,18 @@ class Environment:
     def create_web_resource_response(self, content, status_code: int, reason_phrase: str = None, headers: str = None):
         return self._ienvironment.CreateWebResourceResponse(content, status_code, reason_phrase, headers)
 
+    ########################################
+    #
+    ########################################
+    def create_find_options(self):
+        return self._ienvironment.CreateFindOptions()
+
+    ########################################
+    #
+    ########################################
+    def create_print_settings(self):
+        return self._ienvironment.CreatePrintSettings().QueryInterface(ICoreWebView2PrintSettings2)
+
 
 ########################################
 #

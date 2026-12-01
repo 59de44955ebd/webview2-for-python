@@ -32,6 +32,27 @@ class OPENFILENAMEW(Structure):
         ('FlagsEx', DWORD),
     )
 
+class FINDREPLACEW(Structure):
+    def __init__(self, *args, **kwargs):
+        super(FINDREPLACEW, self).__init__(*args, **kwargs)
+        self.lStructSize = sizeof(self)
+    _fields_ = [
+        ('lStructSize',                 DWORD),
+        ('hwndOwner',                   HWND),
+        ('hInstance',                   HINSTANCE),
+        ('Flags',                       DWORD),
+        ('lpstrFindWhat',               LPWSTR),
+        ('lpstrReplaceWith',            LPWSTR),
+        ('wFindWhatLen',                WORD),
+        ('wReplaceWithLen',             WORD),
+        ('lCustData',                   LPARAM),
+        ('lpfnHook',                    DLGHOOKPROC),
+        ('lpTemplateName',              LPCWSTR),
+    ]
+
+comdlg32.FindTextW.argtypes = (POINTER(FINDREPLACEW),)
+comdlg32.FindTextW.restype = HWND
+
 ########################################
 # Classic MessageBox, but themed
 ########################################
@@ -151,3 +172,25 @@ def show_save_file_dialog(
     ofn.nFilterIndex = filter_index
     ok = comdlg32.GetSaveFileNameW(byref(ofn))
     return file_buffer[:].split('\0', 1)[0] if ok else None
+
+IDC_FIND_MATCH_WHOLE_WORD_ONLY = 1040
+IDC_FIND_MATCH_CASE = 1041
+IDC_FIND_WRAP_AROUND = 1042
+IDC_FIND_DIRECTION = 1072
+IDC_FIND_UP = 1056
+IDC_FIND_DOWN = 1057
+IDC_FIND_EDIT = 1152
+
+########################################
+# Returned fr *must* be saved to prevent garbage collection
+########################################
+def show_find_dialog(parent_window, dialog_proc, find_what = ''):
+    MAX_SEARCH_REPLACE_LEN = MAX_PATH
+    fr = FINDREPLACEW()
+    fr.hwndOwner = parent_window.hwnd
+    fr.Flags = FR_DOWN | FR_FINDNEXT| FR_ENABLEHOOK
+    fr.lpstrFindWhat = cast(create_unicode_buffer(find_what, MAX_SEARCH_REPLACE_LEN), c_wchar_p)
+    fr.wFindWhatLen = MAX_SEARCH_REPLACE_LEN
+    fr.lpfnHook = dialog_proc  # LPFRHOOKPROC
+    hdlg = comdlg32.FindTextW(fr)
+    return fr, hdlg
