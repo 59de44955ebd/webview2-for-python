@@ -115,6 +115,20 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
 
 * Asynchronous methods are implemented via callbacks that are passed to the method. For some methods the callback is optional, for some it is mandatory (because calling the method otherwise wouldn't make sense).
 
+  Example:
+  ```python
+  def on_extension_installed(error_code, extension):
+      if error_code == 0:
+          print(f'Extension ID is: {extension.get_Id()}')
+      else:
+          print('Error: failed to install the extension')
+
+  webview_instance.profile.add_browser_extension(
+      'path\\to\\extension_folder', 
+      on_extension_installed
+  )
+  ```
+
 * Event registration is implemented by a simple `connect`/`disconnect` mechanism which allows to connect/disconnect events to callbacks:
   ```python
   webview_instance.connect(EVENT.WEBVIEW_READY, on_webview_ready)
