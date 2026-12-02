@@ -117,9 +117,10 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
 
   Example:
   ```python
-  def on_extension_installed(error_code, extension):
+  def on_extension_installed(error_code, result):
       if error_code == 0:
-          print(f'Extension ID is: {extension.get_Id()}')
+          # 'result' is an ICoreWebView2BrowserExtension object
+          print(f'Extension ID is: {result.get_Id()}')
       else:
           print('Error: failed to install the extension')
 
@@ -170,9 +171,9 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   Note that `execute_js` does not provide any infos if a JS exception occured. If you must handle exceptions, you can use `execute_js_with_result` instead:
 
   ```python
-  # error_code is only about chromium errors, not JS errors, and therefor it's usually 0.
-  # We instead have to use args - an ICoreWebView2ExecuteScriptResult instance - to 
-  # check if an exception was raised.
+  # error_code is only about WebView2/Chromium errors, not JS errors, and therefor 
+  # it's usually 0. We instead have to use args - an ICoreWebView2ExecuteScriptResult  
+  # instance - to check if an exception was raised.
   def on_foo(error_code, args):
     if args.get_Succeeded():
         # Print the result
