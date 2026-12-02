@@ -1,7 +1,7 @@
 @echo off
 cd /d %~dp0
 
-set TOOLS_DIR=..\..\..\..\tools
+set TOOLS_DIR=..\..\..\..\winapp\tools
 
 python %TOOLS_DIR%\make_resources_py.py
 

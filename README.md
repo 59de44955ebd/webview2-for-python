@@ -121,8 +121,11 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
   ...
   ```
-  Currently 42 event types are available. `WEBVIEW_READY` is the only event that doesn't pass anything to the provided callback, for all other events exactly 2 arguments are passed, which depending on the event are either `sender, args` or `error_code, args`. In the latter case, an error_code of 0 means success.
-
+  Currently 42 event types are available. `WEBVIEW_READY` is the only event that only passes the emitter - i.e. the WebView2 instance - to the provided callback, for all other events the 3 arguments `emitter, sender, args` are passed:
+  * `emitter` is the wrapped instance that emitted the event (either a `WebView2` or `Frame` instance).
+  * `sender` is the responsible COM object, e.g. `ICoreWebView2` or `ICoreWebView2Controller`.
+  * `args` depends on the event, see [handlers.py](src/handlers.py).
+  
   For the list of available events see class `EVENT` in [\_\_init\_\_.py](src/webview2/__init__.py) or use this:
   ```python
   from webview2 import EVENT

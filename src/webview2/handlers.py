@@ -89,6 +89,22 @@ class BrowserExtensionRemoveCompletedHandler(COMObject, _Handler):
 
 ########################################
 #    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], POINTER(ICoreWebView2Environment), 'sender' ),
+#        ( ['in'], POINTER(ICoreWebView2BrowserProcessExitedEventArgs), 'args' )),
+########################################
+class BrowserProcessExitedEventHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2BrowserProcessExitedEventHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], POINTER(ICoreWebView2DownloadOperation), 'sender' ),
+#        ( ['in'], POINTER(IUnknown), 'args' )),
+########################################
+class BytesReceivedChangedEventHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2BytesReceivedChangedEventHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
 #        ( ['in'], LPCWSTR, 'result' )),
 ########################################
 class CallDevToolsProtocolMethodCompletedHandler(COMObject, _Handler):
@@ -100,6 +116,28 @@ class CallDevToolsProtocolMethodCompletedHandler(COMObject, _Handler):
 ########################################
 class CapturePreviewCompletedHandler(COMObject, _Handler):
     _com_interfaces_ = [ICoreWebView2CapturePreviewCompletedHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], HRESULT, 'errorCode' )),
+########################################
+class ClearBrowsingDataCompletedHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2ClearBrowsingDataCompletedHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], HRESULT, 'errorCode' )),
+########################################
+class ClearServerCertificateErrorActionsCompletedHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2ClearServerCertificateErrorActionsCompletedHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], POINTER(ICoreWebView2), 'sender' ),
+#        ( ['in'], POINTER(ICoreWebView2ClientCertificateRequestedEventArgs), 'args' )),
+########################################
+class ClientCertificateRequestedEventHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2ClientCertificateRequestedEventHandler]
 
 ########################################
 #    COMMETHOD([], HRESULT, 'Invoke',
@@ -136,6 +174,14 @@ class CustomItemSelectedEventHandler(COMObject, _Handler):
 ########################################
 #    COMMETHOD([], HRESULT, 'Invoke',
 #        ( ['in'], POINTER(ICoreWebView2), 'sender' ),
+#        ( ['in'], POINTER(ICoreWebView2DevToolsProtocolEventReceivedEventArgs), 'args' )),
+########################################
+class DevToolsProtocolEventReceivedEventHandler(COMObject, _Handler):
+    _com_interfaces_ = [ICoreWebView2DevToolsProtocolEventReceivedEventHandler]
+
+########################################
+#    COMMETHOD([], HRESULT, 'Invoke',
+#        ( ['in'], POINTER(ICoreWebView2), 'sender' ),
 #        ( ['in'], POINTER(IUnknown), 'args' )),
 ########################################
 class DocumentTitleChangedEventHandler(COMObject, _Handler):
@@ -156,52 +202,6 @@ class DOMContentLoadedEventHandler(COMObject, _Handler):
 ########################################
 class DownloadStartingEventHandler(COMObject, _Handler):
     _com_interfaces_ = [ICoreWebView2DownloadStartingEventHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], POINTER(ICoreWebView2Environment), 'sender' ),
-#        ( ['in'], POINTER(ICoreWebView2BrowserProcessExitedEventArgs), 'args' )),
-########################################
-class BrowserProcessExitedEventHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2BrowserProcessExitedEventHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], POINTER(ICoreWebView2DownloadOperation), 'sender' ),
-#        ( ['in'], POINTER(IUnknown), 'args' )),
-########################################
-class BytesReceivedChangedEventHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2BytesReceivedChangedEventHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], HRESULT, 'errorCode' )),
-########################################
-class ClearBrowsingDataCompletedHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2ClearBrowsingDataCompletedHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], HRESULT, 'errorCode' )),
-########################################
-class ClearServerCertificateErrorActionsCompletedHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2ClearServerCertificateErrorActionsCompletedHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], POINTER(ICoreWebView2), 'sender' ),
-#        ( ['in'], POINTER(ICoreWebView2ClientCertificateRequestedEventArgs), 'args' )),
-########################################
-class ClientCertificateRequestedEventHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2ClientCertificateRequestedEventHandler]
-
-########################################
-#    COMMETHOD([], HRESULT, 'Invoke',
-#        ( ['in'], POINTER(ICoreWebView2), 'sender' ),
-#        ( ['in'], POINTER(ICoreWebView2DevToolsProtocolEventReceivedEventArgs), 'args' )),
-########################################
-class DevToolsProtocolEventReceivedEventHandler(COMObject, _Handler):
-    _com_interfaces_ = [ICoreWebView2DevToolsProtocolEventReceivedEventHandler]
 
 ########################################
 #    COMMETHOD([], HRESULT, 'Invoke',

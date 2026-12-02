@@ -104,13 +104,13 @@ class Main(MainWin):
 
         self.register_message_callback(WM_SIZE, _on_WM_SIZE)
 
-        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda webview, args:
+        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda emitter, sender, args:
                 self.statusbar.set_window_text('  ' + self.webview.get_status_bar_text()))
 
         ########################################
         #
         ########################################
-        def _on_webview_ready():
+        def _on_webview_ready(emitter):
             self.webview.profile.apply_theme(PREFERRED_COLOR_SCHEME.AUTO)
             self.webview.profile.set_permission_state(PERMISSION_KIND.GEOLOCATION, APP_URL)
 

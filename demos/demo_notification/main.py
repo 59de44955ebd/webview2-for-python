@@ -12,18 +12,18 @@ webview = WebView2(
 ########################################
 #
 ########################################
-def _on_webview_ready():
+def on_webview_ready(emitter):
     webview.profile.set_permission_state(PERMISSION_KIND.NOTIFICATIONS, 'https://local/')
 
-webview.connect(EVENT.WEBVIEW_READY, _on_webview_ready)
+webview.connect(EVENT.WEBVIEW_READY, on_webview_ready)
 
 ########################################
 #
 ########################################
-def _on_dom_content_loaded(sender, args):
+def on_dom_content_loaded(emitter, sender, args):
     webview.execute_js('new Notification("Hi there!")')
 
-webview.connect(EVENT.DOM_CONTENT_LOADED, _on_dom_content_loaded)
+webview.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
 
 main.show()
 main.run()

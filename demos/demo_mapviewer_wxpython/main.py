@@ -92,13 +92,13 @@ class Main(wx.Frame):
         self.Centre()
         self.Show()
 
-        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda sender, args:
+        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda emitter, sender, args:
                 self.statusbar.SetStatusText(self.webview.get_status_bar_text()))
 
         ########################################
         #
         ########################################
-        def _on_webview_ready():
+        def _on_webview_ready(emitter):
             # Since our app starts with theme = AUTO, always also reset local profile to AUTO.
             self.webview.profile.apply_theme(PREFERRED_COLOR_SCHEME.AUTO)
             self.webview.profile.set_permission_state(PERMISSION_KIND.GEOLOCATION, APP_URL)

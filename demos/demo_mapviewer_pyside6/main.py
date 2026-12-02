@@ -126,12 +126,12 @@ class MainWindow(QMainWindow):
         self.show()
 
         self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED,
-                lambda iwebview, args: self.statusBar.showMessage(self.webview.get_status_bar_text()))
+                lambda emitter, sender, args: self.statusBar.showMessage(self.webview.get_status_bar_text()))
 
         ########################################
         #
         ########################################
-        def _on_webview_ready():
+        def _on_webview_ready(emitter):
             # Since our app starts with theme = AUTO, always also reset local profile to AUTO.
             self.webview.profile.apply_theme(PREFERRED_COLOR_SCHEME.AUTO)
             self.webview.profile.set_permission_state(PERMISSION_KIND.GEOLOCATION, APP_URL)

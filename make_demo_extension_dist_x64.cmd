@@ -13,12 +13,12 @@ rd /s /q "dist\%APP_NAME%" 2>nul
 del "dist\%APP_NAME%-portable-x64.7z" 2>nul
 
 REM "Compile" winapp contants and functions - saves some KB of memory and speeds up app loading.
-python tools\compile_const.py "%APP_DIR%"
-python tools\compile_dlls.py "%APP_DIR%"
-ren src\winapp\const.py __const.py
-ren src\winapp\const_c.py const.py
-ren src\winapp\dlls.py __dlls.py
-ren src\winapp\dlls_c.py dlls.py
+python winapp\tools\compile_const.py "%APP_DIR%"
+python winapp\tools\compile_dlls.py "%APP_DIR%"
+ren winapp\src\winapp\const.py __const.py
+ren winapp\src\winapp\const_c.py const.py
+ren winapp\src\winapp\dlls.py __dlls.py
+ren winapp\src\winapp\dlls_c.py dlls.py
 
 echo.
 echo ****************************************
@@ -27,10 +27,10 @@ echo ****************************************
 set PYTHONPATH=src
 pyinstaller --noupx -w -n "%APP_NAME%" -i %ICON% -D "%APP_DIR%\main.py" --contents-directory %DATA_DIR%
 
-ren src\winapp\const.py const_c.py
-ren src\winapp\__const.py const.py
-ren src\winapp\dlls.py dlls_c.py
-ren src\winapp\__dlls.py dlls.py
+ren winapp\src\winapp\const.py const_c.py
+ren winapp\src\winapp\__const.py const.py
+ren winapp\src\winapp\dlls.py dlls_c.py
+ren winapp\src\winapp\__dlls.py dlls.py
 
 echo.
 echo ****************************************

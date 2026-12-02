@@ -4,7 +4,7 @@ REM Requires tar.exe in system path
 
 cd /d %~dp0
 
-set TOOLS_DIR=..\..\tools
+set TOOLS_DIR=..\..\winapp\tools
 
 del local.tar.gz 2>nul
 

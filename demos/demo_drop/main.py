@@ -48,7 +48,7 @@ webview.add_script_to_execute_on_document_created(DROP_INIT_JS)
 ########################################
 #
 ########################################
-def on_web_message_received(sender, args):
+def on_web_message_received(emitter, sender, args):
     data = json.loads(args.get_WebMessageAsJson())
     if data == 'files_dropped':
         additional_objects = args.get_AdditionalObjects()

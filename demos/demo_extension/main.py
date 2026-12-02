@@ -69,7 +69,7 @@ webview.expose('use_direct', lambda: set_proxy({"value": {"mode": "direct"}, "sc
 ########################################
 #
 ########################################
-def on_webview_ready():
+def on_webview_ready(emitter):
 
     ########################################
     #

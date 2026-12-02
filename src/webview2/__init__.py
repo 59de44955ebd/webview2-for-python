@@ -346,7 +346,7 @@ class _Emitter:
         # We use a copy, in case the callback alters the list by removing itself from it(single-shot)
         listeners = list(self._listeners[evt])
         for func in listeners:
-            r = func(*args)
+            r = func(self, *args)
             res = res or r
         return res
 

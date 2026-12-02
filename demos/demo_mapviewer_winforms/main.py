@@ -61,19 +61,19 @@ class Main(WinForms.Form):
         # Menu accelerators don't work in fullscreen mode with hidden menu bar,
         # so lets forward ESC and F11 keydown events from webview to the app.
         ########################################
-        def _on_accelerator_key_pressed(webview, args):
+        def _on_accelerator_key_pressed(emitter, sender, args):
             if self._fullscreen and args.get_KeyEventKind() == KEY_EVENT_KIND.KEY_DOWN and args.get_VirtualKey() in (VK_ESCAPE, VK_F11):
                 self.on_toggle_fullscreen()
 
         self.webview.connect(EVENT.ACCELERATOR_KEY_PRESSED, _on_accelerator_key_pressed)
 
-        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda sender, args:
+        self.webview.connect(EVENT.STATUS_BAR_TEXT_CHANGED, lambda emitter, sender, args:
                 self._status_label.set_Text(self.webview.get_status_bar_text()))
 
         ########################################
         #
         ########################################
-        def _on_webview_ready():
+        def _on_webview_ready(emitter):
             # Since our app starts with theme = AUTO, always also reset local profile to AUTO.
             self.webview.profile.apply_theme(PREFERRED_COLOR_SCHEME.AUTO)
             self.webview.profile.set_permission_state(PERMISSION_KIND.GEOLOCATION, APP_URL)

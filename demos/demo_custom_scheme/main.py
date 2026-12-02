@@ -79,7 +79,7 @@ webview = WebView2(
 ########################################
 # Our simple "server" for res:// URLs
 ########################################
-def _on_web_resource_requested(sender, args):
+def _on_web_resource_requested(emitter, sender, args):
     request = args.get_Request()
     info = urlsplit(request.get_Uri())
     filename = info.netloc + info.path
