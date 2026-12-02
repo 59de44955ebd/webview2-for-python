@@ -124,7 +124,7 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   Currently 42 event types are available. `WEBVIEW_READY` is the only event that only passes the emitter - i.e. the WebView2 instance - to the provided callback, for all other events the 3 arguments `emitter, sender, args` are passed:
   * `emitter` is the wrapped instance that emitted the event (either a `WebView2` or `Frame` instance).
   * `sender` is the responsible COM object, e.g. `ICoreWebView2` or `ICoreWebView2Controller`.
-  * `args` depends on the event, see [handlers.py](src/webview2/handlers.py).
+  * `args` depends on the event, see [handlers.py](src/webview2/handlers.py). For the `FRAME_CREATED` event `args` will be a wrapped `Frame` instance.
   
   For the list of available events see class `EVENT` in [\_\_init\_\_.py](src/webview2/__init__.py) or use this:
   ```python

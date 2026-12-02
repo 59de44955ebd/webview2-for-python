@@ -12,8 +12,8 @@ interface, useful in client code.
 from ctypes import *
 from ctypes.wintypes import WORD, DWORD, BOOL
 
-from winapp.comtypes import GUID, IUnknown, COMMETHOD, HRESULT, dispid, IPersist
-from winapp.comtypes.automation import VARIANT, tagEXCEPINFO
+from comtypes_min import GUID, IUnknown, COMMETHOD, HRESULT, dispid, IPersist
+from comtypes_min.automation import VARIANT, tagEXCEPINFO
 
 # XXX Replace by canonical solution!!!
 WSTRING = c_wchar_p
@@ -177,8 +177,8 @@ class IPersistFile(IPersist):
         ]
 
 
-from winapp.comtypes import COMObject
-from winapp.comtypes.hresult import *
+from comtypes_min import COMObject
+from comtypes_min.hresult import *
 
 class DictPropertyBag(COMObject):
     """An object implementing the IProperty interface on a dictionary.

@@ -73,7 +73,10 @@ main = MainWin(
 webview = WebView2(
     main,
     url = 'res://local/index.html',
-    environment_options = EnvironmentOptions(CUSTOM_SCHEME = 'res'),
+    environment_options = EnvironmentOptions(
+        CUSTOM_SCHEME = 'res',
+        USER_DATA_FOLDER = os.path.join(APP_DIR, 'profile') if IS_FROZEN else None
+    ),
 )
 
 ########################################

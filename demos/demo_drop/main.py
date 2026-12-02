@@ -2,9 +2,13 @@
 This demo shows how to handle drop events in WebView2 and forward them to Python.
 """
 import json
+import os
+import sys
 from winapp.mainwin import MainWin
 from winapp.dialogs import show_message_box
 from webview2.embed.winapp import *
+
+IS_FROZEN = getattr(sys, 'frozen', False)
 
 HTML = """
 <!DOCTYPE html>
@@ -41,7 +45,14 @@ window.addEventListener('DOMContentLoaded', () => {
 
 main = MainWin(window_title = 'Drop demo')
 
-webview = WebView2(main, html = HTML, load_api = False)
+webview = WebView2(
+    main,
+    html = HTML,
+    load_api = False,
+    environment_options = EnvironmentOptions(
+        USER_DATA_FOLDER = os.path.join(os.path.dirname(__file__), 'profile') if IS_FROZEN else None
+    ),
+)
 
 webview.add_script_to_execute_on_document_created(DROP_INIT_JS)
 

@@ -190,7 +190,7 @@ def _is_object(obj):
     """This function determines if the argument is a COM object.  It
     is used in several places to determine whether propputref or
     propput setters have to be used."""
-    from winapp.comtypes.automation import VARIANT
+    from comtypes_min.automation import VARIANT
     # A COM pointer is an 'Object'
     if isinstance(obj, POINTER(IUnknown)):
         return True
@@ -410,7 +410,7 @@ class _cominterface_meta(type):
                         return enum
                     # _NewEnum returns an IUnknown pointer, QueryInterface() it to
                     # IEnumVARIANT
-                    from winapp.comtypes.automation import IEnumVARIANT
+                    from comtypes_min.automation import IEnumVARIANT
                     return enum.QueryInterface(IEnumVARIANT)
 
     def _make_case_insensitive(self):
@@ -1209,9 +1209,9 @@ def CoCreateInstance(clsid, interface=None, clsctx=None, punkouter=None):
 def CoGetClassObject(clsid, clsctx=None, pServerInfo=None, interface=None):
     if clsctx is None:
         clsctx = CLSCTX_SERVER
-    if interface is None:
-        import winapp.comtypes.server
-        interface = winapp.comtypes.server.IClassFactory
+#    if interface is None:
+#        import comtypes_min.server
+#        interface = comtypes_min.server.IClassFactory
     p = POINTER(interface)()
     _CoGetClassObject(clsid,
                       clsctx,

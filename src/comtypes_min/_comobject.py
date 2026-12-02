@@ -306,70 +306,6 @@ else:
     _InterlockedDecrement.restype = c_long
 
 
-#class LocalServer(object):
-#
-#    _queue = None
-#
-#    def run(self, classobjects):
-#        # Use windll instead of oledll so that we don't get an
-#        # exception on a FAILED hresult:
-#        result = windll.ole32.CoInitialize(None)
-#        if RPC_E_CHANGED_MODE == result:
-#            # we're running in MTA: no message pump needed
-#            _debug("Server running in MTA")
-#            self.run_mta()
-#        else:
-#            # we're running in STA: need a message pump
-#            _debug("Server running in STA")
-#            if result >= 0:
-#                # we need a matching CoUninitialize() call for a successful
-#                # CoInitialize().
-#                windll.ole32.CoUninitialize()
-#            self.run_sta()
-#
-#        for obj in classobjects:
-#            obj._revoke_class()
-#
-#    def run_sta(self):
-#        from winapp.comtypes import messageloop
-#        messageloop.run()
-#
-#    def run_mta(self):
-#        import queue
-#        self._queue = queue.Queue()
-#        self._queue.get()
-#
-#    def Lock(self):
-#        oledll.ole32.CoAddRefServerProcess()
-#
-#    def Unlock(self):
-#        rc = oledll.ole32.CoReleaseServerProcess()
-#        if rc == 0:
-#            if self._queue:
-#                self._queue.put(42)
-#            else:
-#                windll.user32.PostQuitMessage(0)
-
-
-#class InprocServer(object):
-#
-#    def __init__(self):
-#        self.locks = c_long(0)
-#
-#    def Lock(self):
-#        _InterlockedIncrement(self.locks)
-#
-#    def Unlock(self):
-#        _InterlockedDecrement(self.locks)
-#
-#    def DllCanUnloadNow(self):
-#        if self.locks.value:
-#            return S_FALSE
-#        if COMObject._instances_:
-#            return S_FALSE
-#        return S_OK
-
-
 class COMObject(object):
     _instances_ = {}
 
@@ -406,15 +342,6 @@ class COMObject(object):
         interfaces = tuple(self._com_interfaces_)
         if ISupportErrorInfo not in interfaces:
             interfaces += (ISupportErrorInfo,)
-#        if hasattr(self, "_reg_typelib_"):
-#            from winapp.comtypes.typeinfo import LoadRegTypeLib
-#            self._COMObject__typelib = LoadRegTypeLib(*self._reg_typelib_)
-#            if hasattr(self, "_reg_clsid_"):
-#                if IProvideClassInfo not in interfaces:
-#                    interfaces += (IProvideClassInfo,)
-#                if hasattr(self, "_outgoing_interfaces_") and \
-#                   IProvideClassInfo2 not in interfaces:
-#                    interfaces += (IProvideClassInfo2,)
         if hasattr(self, "_reg_clsid_"):
             if IPersist not in interfaces:
                 interfaces += (IPersist,)

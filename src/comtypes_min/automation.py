@@ -297,27 +297,6 @@ class tagVARIANT(Structure):
             obj = _midlSAFEARRAY(typ).create(value)
             memmove(byref(self._), byref(obj), sizeof(obj))
             self.vt = VT_ARRAY | obj._vartype_
-#        elif npsupport.isndarray(value):
-#            # Try to convert a simple array of basic types.
-#            descr = value.dtype.descr[0][1]
-#            typ = npsupport.typecodes.get(descr)
-#            if typ is None:
-#                # Try for variant
-#                obj = _midlSAFEARRAY(VARIANT).create(value)
-#            else:
-#                obj = _midlSAFEARRAY(typ).create(value)
-#            memmove(byref(self._), byref(obj), sizeof(obj))
-#            self.vt = VT_ARRAY | obj._vartype_
-#        elif isinstance(value, Structure) and hasattr(value, "_recordinfo_"):
-#            guids = value._recordinfo_
-#            from winapp.comtypes.typeinfo import GetRecordInfoFromGuids
-#            ri = GetRecordInfoFromGuids(*guids)
-#            self.vt = VT_RECORD
-#            # Assigning a COM pointer to a structure field does NOT
-#            # call AddRef(), have to call it manually:
-#            ri.AddRef()
-#            self._.pRecInfo = ri
-#            self._.pvRecord = ri.RecordCreateCopy(byref(value))
         elif isinstance(getattr(value, "_comobj", None), POINTER(IDispatch)):
             CopyComPointer(value._comobj, byref(self._))
             self.vt = VT_DISPATCH
@@ -425,33 +404,10 @@ class tagVARIANT(Structure):
             ptr.AddRef()
             if not dynamic:
                 return ptr.__ctypes_from_outparam__()
-#            else:
-#                from winapp.comtypes.client.dynamic import Dispatch
-#                return Dispatch(ptr)
+
         # see also c:/sf/pywin32/com/win32com/src/oleargs.cpp
         elif self.vt & VT_BYREF:
             return self
-#        elif vt == VT_RECORD:
-#            from winapp.comtypes.client import GetModule
-#            from winapp.comtypes.typeinfo import IRecordInfo
-#
-#            # Retrieving a COM pointer from a structure field does NOT
-#            # call AddRef(), have to call it manually:
-#            punk = self._.pRecInfo
-#            punk.AddRef()
-#            ri = punk.QueryInterface(IRecordInfo)
-#
-#            # find typelib
-#            tlib = ri.GetTypeInfo().GetContainingTypeLib()[0]
-#
-#            # load typelib wrapper module
-#            mod = GetModule(tlib)
-#            # retrive the type and create an instance
-#            value = getattr(mod, ri.GetName())()
-#            # copy data into the instance
-#            ri.RecordCopy(self._.pvRecord, byref(value))
-#
-#            return value
         elif self.vt & VT_ARRAY:
             typ = _vartype_to_ctype[self.vt & ~VT_ARRAY]
             return cast(self._.pparray, _midlSAFEARRAY(typ)).unpack()
@@ -688,12 +644,6 @@ class IDispatch(IUnknown):
                                       POINTER(DISPPARAMS), POINTER(VARIANT),
                                       POINTER(EXCEPINFO), POINTER(UINT)]),
     ]
-
-#    def GetTypeInfo(self, index, lcid=0):
-#        """Return type information.  Index 0 specifies typeinfo for IDispatch"""
-#        import winapp.comtypes.typeinfo
-#        result = self._GetTypeInfo(index, lcid)
-#        return result.QueryInterface(winapp.comtypes.typeinfo.ITypeInfo)
 
     def GetIDsOfNames(self, *names, **kw):
         """Map string names to integer ids."""

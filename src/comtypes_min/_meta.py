@@ -1,6 +1,5 @@
 from ctypes import POINTER, c_void_p, cast
 from . import com_coclass_registry
-#import winapp
 
 ################################################################
 # metaclass for CoClass (in comtypes/__init__.py)

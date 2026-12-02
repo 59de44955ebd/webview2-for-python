@@ -4,14 +4,15 @@ setlocal EnableDelayedExpansion
 
 REM Config
 set APP_NAME=demo_custom_scheme
-set APP_DIR=demos\demo_custom_scheme
+set APP_DIR=demos\%APP_NAME%
 set EXE_NAME=demo.exe
-set ICON=NONE
 set DATA_DIR=data
 
 REM Cleanup dist folder
 rd /s /q "dist\%APP_NAME%" 2>nul
 del "dist\%APP_NAME%-portable-x64.7z" 2>nul
+
+set PYTHONPATH=winapp\src;src
 
 REM "Compile" winapp contants and functions - saves some KB of memory and speeds up app loading.
 python winapp\tools\compile_const.py "%APP_DIR%"
@@ -25,8 +26,7 @@ echo.
 echo ****************************************
 echo Running pyinstaller...
 echo ****************************************
-set PYTHONPATH=src
-pyinstaller --noupx -w -n "%APP_NAME%" -i %ICON% -r "%APP_DIR%\resources.dll" -D "%APP_DIR%\main.py" --hidden-import webview2 --contents-directory %DATA_DIR%
+pyinstaller --noupx -w -n "%APP_NAME%" -i NONE -r "%APP_DIR%\resources.dll" -D "%APP_DIR%\main.py" --contents-directory %DATA_DIR%
 
 ren winapp\src\winapp\const.py const_c.py
 ren winapp\src\winapp\__const.py const.py

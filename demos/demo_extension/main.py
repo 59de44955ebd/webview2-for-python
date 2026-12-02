@@ -19,7 +19,7 @@ webview = WebView2(
     url = 'https://local/index.html',
     local_webroot = os.path.join(APP_DIR, 'local'),
     environment_options = EnvironmentOptions(
-        BROWSER_EXTENSIONS_ENABLED=True,
+        BROWSER_EXTENSIONS_ENABLED = True,
         USER_DATA_FOLDER = os.path.join(APP_DIR, 'profile')
     ),
 )
