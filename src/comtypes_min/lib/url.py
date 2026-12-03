@@ -1,6 +1,10 @@
+""" An IDataObject implementation for dragging URLs to Explorer or web browsers """
+
 from ctypes import *
 from ctypes.wintypes import *
+
 from comtypes_min import *
+from comtypes_min.lib.shellapi import shell32, FORMATETC, IDataObject
 
 CF_UNICODETEXT = 13
 DATADIR_GET = 1
@@ -15,21 +19,14 @@ S_FALSE = 1
 S_OK = 0
 TYMED_HGLOBAL = 1
 
-DVTARGETDEVICE = LPVOID
-IAdviseSink = LPVOID
-IEnumSTATDATA = LPVOID
-
 kernel32 = windll.kernel32
-ole32 = windll.ole32
-shell32 = windll.shell32
-user32 = windll.user32
-
 kernel32.GlobalAlloc.argtypes = (UINT, DWORD)
 kernel32.GlobalAlloc.restype = HGLOBAL
 kernel32.GlobalLock.argtypes = (HGLOBAL,)
 kernel32.GlobalLock.restype = LPVOID
 kernel32.GlobalUnlock.argtypes = (HANDLE,)
 
+user32 = windll.user32
 FMT_SHELLURL = user32.RegisterClipboardFormatW("UniformResourceLocator")
 FMT_SHELLURLW = user32.RegisterClipboardFormatW("UniformResourceLocatorW")
 FMT_FILEDESCRIPTORW = user32.RegisterClipboardFormatW("FileGroupDescriptorW")
@@ -56,88 +53,6 @@ class FILEGROUPDESCRIPTORW(Structure):
         ("cItems",              UINT),
         ("fgd",                 (FILEDESCRIPTORW * 1)),
     ]
-
-class FORMATETC(Structure):
-    _fields_ = [
-        ("cfFormat",            WORD),  # CLIPFORMAT
-        ("ptd",                 POINTER(DVTARGETDEVICE)),
-        ("dwAspect",            DWORD),
-        ("lindex",              LONG),
-        ("tymed",               DWORD),
-    ]
-
-class STGMEDIUM(Structure):
-    _fields_ = [
-        ("tymed",               DWORD),
-        ("hGlobal",             HGLOBAL),  # actually UNION
-        ("pUnkForRelease",      POINTER(IUnknown)),
-    ]
-
-class IEnumFORMATETC(IUnknown):
-    _case_insensitive_ = True
-    _iid_ = GUID('{00000103-0000-0000-C000-000000000046}')
-    _idlflags_ = []
-
-IEnumFORMATETC._methods_ = [
-    COMMETHOD([], HRESULT, 'Next',
-        ( ['in'], ULONG, 'celt' ),
-        ( ['in'], POINTER(FORMATETC), 'rgelt' ),
-        ( ['in'], POINTER(ULONG), 'pceltFetched' )),
-
-    COMMETHOD([], HRESULT, 'Skip',
-        ( ['in'], ULONG, 'celt' )),
-
-    COMMETHOD([], HRESULT, 'Reset'),
-
-    COMMETHOD([], HRESULT, 'Clone',
-        ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenum' )),
-]
-
-class IDataObject(IUnknown):
-    _case_insensitive_ = True
-    _iid_ = GUID('{0000010e-0000-0000-C000-000000000046}')
-    _idlflags_ = []
-
-IDataObject._methods_ = [
-    COMMETHOD([], HRESULT, 'GetData',
-        ( ['in'], POINTER(FORMATETC), 'pformatetcIn' ),
-        ( ['out'], POINTER(STGMEDIUM), 'pmedium' )),
-
-    COMMETHOD([], HRESULT, 'GetDataHere',
-        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
-        ( ['out', 'in'], POINTER(STGMEDIUM), 'pmedium' )),
-
-    COMMETHOD([], HRESULT, 'QueryGetData',
-        ( ['in'], POINTER(FORMATETC), 'pformatetc' )),
-
-    COMMETHOD([], HRESULT, 'GetCanonicalFormatEtc',
-        ( ['in'], POINTER(FORMATETC), 'pformatectIn' ),
-        ( ['out'], POINTER(FORMATETC), 'pformatetcOut' )),
-
-    COMMETHOD([], HRESULT, 'SetData',
-        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
-        ( ['in'], POINTER(STGMEDIUM), 'pmedium' ),
-        ( ['in'], BOOL, 'fRelease' )),
-
-    COMMETHOD([], HRESULT, 'EnumFormatEtc',
-        ( ['in'], DWORD, 'dwDirection' ),
-        ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenumFormatEtc' )),
-
-    COMMETHOD([], HRESULT, 'DAdvise',
-        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
-        ( ['in'], DWORD, 'advf' ),
-        ( ['in'], POINTER(IAdviseSink), 'pAdvSink' ),
-        ( ['out'], POINTER(DWORD), 'pdwConnection' )),
-
-    COMMETHOD([], HRESULT, 'DUnadvise',
-        ( ['in'], DWORD, 'dwConnection' )),
-
-    COMMETHOD([], HRESULT, 'EnumDAdvise',
-        ( ['out'], POINTER(POINTER(IEnumSTATDATA)), 'ppenumAdvise' )),
-]
-
-shell32.SHCreateStdEnumFmtEtc.argtypes = (UINT, POINTER(FORMATETC), LPVOID)
-shell32.SHDoDragDrop.argtypes = (HWND, POINTER(IDataObject), LPVOID, DWORD, LPDWORD)
 
 
 class DataObject(COMObject):
@@ -262,11 +177,11 @@ def parse_url_file(filename):
 
 
 if __name__ == '__main__':
-    """ Demo allows to drag a virtual URL from its window to Explorer """
+    """ Demo allows to drag a virtual URL from its window to Explorer or a browser """
 
     from winapp.mainwin import *
 
-    ole32.OleInitialize(0)
+    windll.ole32.OleInitialize(0)
 
     main = MainWin(window_title = 'Drag URL Demo', width = 320, height = 320)
 

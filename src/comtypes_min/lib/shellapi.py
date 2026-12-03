@@ -132,9 +132,9 @@ class FORMATETC(Structure):
 
 class STGMEDIUM(Structure):
     _fields_ = [
-        ('tymed',           DWORD),
-        ('DUMMYUNIONNAME',  LPVOID),
-        ('pUnkForRelease',  POINTER(IUnknown)),
+        ("tymed",               DWORD),
+        ("hGlobal",             HGLOBAL),  # actually UNION
+        ("pUnkForRelease",      POINTER(IUnknown)),
     ]
 
 # https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileinfow
