@@ -1,6 +1,6 @@
 # WebView2-for-Python
 
-WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium. It does not implement the complete API, but mayor parts of it (see [interfaces.py](src/webview2/interfaces.py) for all implemented classes). WebView2-for-Python depends on [comtypes_min](src/comtypes_min), a simplified and reduced version of the comtypes package.
+WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium. It does not implement the complete API, but mayor parts of it (see [interfaces.py](src/webview2/interfaces.py) for all implemented classes). WebView2-for-Python depends on [comtypes_min](https://github.com/59de44955ebd/comtypes_min), a simplified and reduced version of the comtypes package.
 
 WebView2 controls can be embedded into anything that has a window handle (HWND). For the following GUI toolkits simple [wrappers](src/webview2/embed) are provided:
 

@@ -12,7 +12,7 @@ REM Cleanup dist folder
 rd /s /q "dist\%APP_NAME%" 2>nul
 del "dist\%APP_NAME%-portable-x64.7z" 2>nul
 
-set PYTHONPATH=winapp\src;src
+set PYTHONPATH=comtypes_min\src;winapp\src;src
 
 REM "Compile" winapp contants and functions - saves some KB of memory and speeds up app loading.
 python winapp\tools\compile_const.py "%APP_DIR%"
