@@ -1,19 +1,34 @@
+from ctypes import *
 from ctypes.wintypes import *
 from comtypes_min import *
 
+CF_UNICODETEXT = 13
 DATADIR_GET = 1
+DROPEFFECT_COPY	= 1
+DVASPECT_CONTENT = 1
 DV_E_FORMATETC = 0x80040064
-
 FD_FILESIZE = 0x00000040
 FD_UNICODE = 0x80000000
+GMEM_MOVEABLE = 2
+GMEM_ZEROINIT = 64
+S_FALSE = 1
+S_OK = 0
+TYMED_HGLOBAL = 1
 
 DVTARGETDEVICE = LPVOID
 IAdviseSink = LPVOID
 IEnumSTATDATA = LPVOID
 
+kernel32 = windll.kernel32
 ole32 = windll.ole32
 shell32 = windll.shell32
 user32 = windll.user32
+
+kernel32.GlobalAlloc.argtypes = (UINT, DWORD)
+kernel32.GlobalAlloc.restype = HGLOBAL
+kernel32.GlobalLock.argtypes = (HGLOBAL,)
+kernel32.GlobalLock.restype = LPVOID
+kernel32.GlobalUnlock.argtypes = (HANDLE,)
 
 FMT_SHELLURL = user32.RegisterClipboardFormatW("UniformResourceLocator")
 FMT_SHELLURLW = user32.RegisterClipboardFormatW("UniformResourceLocatorW")
@@ -164,64 +179,67 @@ class DataObject(COMObject):
     def GetData(self, this, pfe, pmed):
         pfe = pfe.contents
         pmed = pmed.contents
+        try:
+            if pfe.cfFormat == FMT_MOZURL:
+                data = f'{self._url}\n{self._name}'.encode('utf-16le')
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, data, len(data))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        if pfe.cfFormat == FMT_MOZURL:
-            data = f'{self._url}\n{self._name}'.encode('utf-16le')
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, data, len(data))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+            elif pfe.cfFormat == FMT_SHELLURL:
+                data = self._url.encode()
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 1)
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, data, len(data))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        elif pfe.cfFormat == FMT_SHELLURL:
-            data = self._url.encode()
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 1)
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, data, len(data))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+            elif pfe.cfFormat == FMT_SHELLURLW:
+                data = self._url.encode('utf-16le')
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, data, len(data))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        elif pfe.cfFormat == FMT_SHELLURLW:
-            data = self._url.encode('utf-16le')
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, data, len(data))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+            elif pfe.cfFormat == CF_UNICODETEXT:
+                data = self._url.encode('utf-16le')
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, data, len(data))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        elif pfe.cfFormat == CF_UNICODETEXT:
-            data = self._url.encode('utf-16le')
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data) + 2)
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, data, len(data))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+            elif pfe.cfFormat == FMT_FILEDESCRIPTORW:
+                fgd = FILEGROUPDESCRIPTORW()
+                fgd.cItems = 1
+                fgd.fgd[0].cFileName = self._name + '.url'
+                fgd.fgd[0].nFileSizeLow = len(f'[InternetShortcut]\r\nURL={self._url}\r\n')
+                fgd.fgd[0].dwFlags = FD_FILESIZE | FD_UNICODE
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, sizeof(fgd))
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, byref(fgd), sizeof(fgd))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        elif pfe.cfFormat == FMT_FILEDESCRIPTORW:
-            fgd = FILEGROUPDESCRIPTORW()
-            fgd.cItems = 1
-            fgd.fgd[0].cFileName = self._name + '.url'
-            fgd.fgd[0].nFileSizeLow = len(f'[InternetShortcut]\r\nURL={self._url}\r\n')
-            fgd.fgd[0].dwFlags = FD_FILESIZE | FD_UNICODE
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, sizeof(fgd))
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, byref(fgd), sizeof(fgd))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+            elif pfe.cfFormat == FMT_FILECONTENTS:
+                data = f'[InternetShortcut]\r\nURL={self._url}\r\n'.encode()
+                pmed.tymed = TYMED_HGLOBAL
+                pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data))
+                pcontents = kernel32.GlobalLock(pmed.hGlobal)
+                memmove(pcontents, data, len(data))
+                kernel32.GlobalUnlock(pmed.hGlobal)
+                return S_OK
 
-        elif pfe.cfFormat == FMT_FILECONTENTS:
-            data = f'[InternetShortcut]\r\nURL={self._url}\r\n'.encode()
-            pmed.tymed = TYMED_HGLOBAL
-            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(data))
-            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-            memmove(pcontents, data, len(data))
-            kernel32.GlobalUnlock(pmed.hGlobal)
-            return S_OK
+        except Exception as e:
+            print(e)
 
         return DV_E_FORMATETC
 
@@ -244,11 +262,16 @@ def parse_url_file(filename):
 
 
 if __name__ == '__main__':
+    """ Demo allows to drag a virtual URL from its window to Explorer """
+
     from winapp.mainwin import *
 
     ole32.OleInitialize(0)
-    main = MainWin(window_title = 'Drop URL Demo')
+
+    main = MainWin(window_title = 'Drag URL Demo', width = 320, height = 320)
+
     main.register_message_callback(WM_LBUTTONDOWN,
         lambda *args: drop_url('https://google.com/', 'Google.url'))
+
     main.show()
     main.run()

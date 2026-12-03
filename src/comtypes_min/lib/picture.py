@@ -143,7 +143,7 @@ if __name__ == '__main__':
     from winapp.mainwin import *
     from winapp.controls.static import *
 
-    main = MainWin(width=512, height=512, window_title='Static')
+    main = MainWin(width=512, height=512, window_title='Demo JPEG')
 
     static = Static(
         main,
