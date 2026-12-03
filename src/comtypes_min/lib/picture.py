@@ -105,8 +105,9 @@ def load_image_file(path: str, dest_w: int = None, dest_h: int = None):
     if src_w == 0 or src_h == 0:
         return
 
-    dest_w = dest_w or src_w
-    dest_h = dest_h or src_h
+    # Conversion asumes 96 dpi
+    dest_w = dest_w or int(src_w * 24 / 635)
+    dest_h = dest_h or int(src_h * 24 / 635)
 
     if dest_w != src_w or dest_h != src_h:
         # Always keep original aspect ratio, crop if needed
@@ -138,4 +139,20 @@ def load_image_file(path: str, dest_w: int = None, dest_h: int = None):
     return h_bitmap
 
 if __name__ == '__main__':
-    print(load_image_file(r'D:\test\test.jpg'))
+    """ Demo displays a JPEG file in a static control """
+    from winapp.mainwin import *
+    from winapp.controls.static import *
+
+    main = MainWin(width=512, height=512, window_title='Static')
+
+    static = Static(
+        main,
+        style = WS_CHILD | WS_VISIBLE | SS_BITMAP | SS_CENTERIMAGE,
+        width = 512, height = 512,
+    )
+
+    h_bitmap = load_image_file('D:\\test\\test.jpg')
+    static.send_message(STM_SETIMAGE, IMAGE_BITMAP, h_bitmap)
+
+    main.show()
+    main.run()

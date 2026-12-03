@@ -1,5 +1,5 @@
-from shellapi import *
-from comtypes_min import COMObject
+from ctypes.wintypes import *
+from comtypes_min import *
 
 DATADIR_GET = 1
 DV_E_FORMATETC = 0x80040064
@@ -11,18 +11,15 @@ DVTARGETDEVICE = LPVOID
 IAdviseSink = LPVOID
 IEnumSTATDATA = LPVOID
 
+ole32 = windll.ole32
+shell32 = windll.shell32
 user32 = windll.user32
+
 FMT_SHELLURL = user32.RegisterClipboardFormatW("UniformResourceLocator")
 FMT_SHELLURLW = user32.RegisterClipboardFormatW("UniformResourceLocatorW")
 FMT_FILEDESCRIPTORW = user32.RegisterClipboardFormatW("FileGroupDescriptorW")
 FMT_FILECONTENTS = user32.RegisterClipboardFormatW("FileContents")
 FMT_MOZURL = user32.RegisterClipboardFormatW('text/x-moz-url')
-#FMT_CUSTOM = user32.RegisterClipboardFormatW("SimpleData")
-
-#class CustomData(Structure):
-#    _fields_ = [
-#        ("cmd_id",              DWORD),
-#    ]
 
 class FILEDESCRIPTORW(Structure):
     _fields_ = [
@@ -45,6 +42,88 @@ class FILEGROUPDESCRIPTORW(Structure):
         ("fgd",                 (FILEDESCRIPTORW * 1)),
     ]
 
+class FORMATETC(Structure):
+    _fields_ = [
+        ("cfFormat",            WORD),  # CLIPFORMAT
+        ("ptd",                 POINTER(DVTARGETDEVICE)),
+        ("dwAspect",            DWORD),
+        ("lindex",              LONG),
+        ("tymed",               DWORD),
+    ]
+
+class STGMEDIUM(Structure):
+    _fields_ = [
+        ("tymed",               DWORD),
+        ("hGlobal",             HGLOBAL),  # actually UNION
+        ("pUnkForRelease",      POINTER(IUnknown)),
+    ]
+
+class IEnumFORMATETC(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{00000103-0000-0000-C000-000000000046}')
+    _idlflags_ = []
+
+IEnumFORMATETC._methods_ = [
+    COMMETHOD([], HRESULT, 'Next',
+        ( ['in'], ULONG, 'celt' ),
+        ( ['in'], POINTER(FORMATETC), 'rgelt' ),
+        ( ['in'], POINTER(ULONG), 'pceltFetched' )),
+
+    COMMETHOD([], HRESULT, 'Skip',
+        ( ['in'], ULONG, 'celt' )),
+
+    COMMETHOD([], HRESULT, 'Reset'),
+
+    COMMETHOD([], HRESULT, 'Clone',
+        ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenum' )),
+]
+
+class IDataObject(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{0000010e-0000-0000-C000-000000000046}')
+    _idlflags_ = []
+
+IDataObject._methods_ = [
+    COMMETHOD([], HRESULT, 'GetData',
+        ( ['in'], POINTER(FORMATETC), 'pformatetcIn' ),
+        ( ['out'], POINTER(STGMEDIUM), 'pmedium' )),
+
+    COMMETHOD([], HRESULT, 'GetDataHere',
+        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
+        ( ['out', 'in'], POINTER(STGMEDIUM), 'pmedium' )),
+
+    COMMETHOD([], HRESULT, 'QueryGetData',
+        ( ['in'], POINTER(FORMATETC), 'pformatetc' )),
+
+    COMMETHOD([], HRESULT, 'GetCanonicalFormatEtc',
+        ( ['in'], POINTER(FORMATETC), 'pformatectIn' ),
+        ( ['out'], POINTER(FORMATETC), 'pformatetcOut' )),
+
+    COMMETHOD([], HRESULT, 'SetData',
+        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
+        ( ['in'], POINTER(STGMEDIUM), 'pmedium' ),
+        ( ['in'], BOOL, 'fRelease' )),
+
+    COMMETHOD([], HRESULT, 'EnumFormatEtc',
+        ( ['in'], DWORD, 'dwDirection' ),
+        ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenumFormatEtc' )),
+
+    COMMETHOD([], HRESULT, 'DAdvise',
+        ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
+        ( ['in'], DWORD, 'advf' ),
+        ( ['in'], POINTER(IAdviseSink), 'pAdvSink' ),
+        ( ['out'], POINTER(DWORD), 'pdwConnection' )),
+
+    COMMETHOD([], HRESULT, 'DUnadvise',
+        ( ['in'], DWORD, 'dwConnection' )),
+
+    COMMETHOD([], HRESULT, 'EnumDAdvise',
+        ( ['out'], POINTER(POINTER(IEnumSTATDATA)), 'ppenumAdvise' )),
+]
+
+shell32.SHCreateStdEnumFmtEtc.argtypes = (UINT, POINTER(FORMATETC), LPVOID)
+shell32.SHDoDragDrop.argtypes = (HWND, POINTER(IDataObject), LPVOID, DWORD, LPDWORD)
+
 
 class DataObject(COMObject):
     _com_interfaces_ = [IDataObject]
@@ -52,24 +131,17 @@ class DataObject(COMObject):
     ########################################
     #
     ########################################
-    def __init__(self, url = None, name = None, cmd_id = None):
-
+    def __init__(self, url, name):
         self._url = url
         self._name = name
-        self._formats = [FMT_SHELLURL, FMT_SHELLURLW, CF_UNICODETEXT, FMT_FILEDESCRIPTORW, FMT_FILECONTENTS, FMT_MOZURL] if url else []
-
-        if cmd_id is not None:
-            self._cmd_id = cmd_id
-            self._formats.append(FMT_CUSTOM)
-
-        if self._formats:
-            self._num_formats = len(self._formats)
-            self._rgfe = (FORMATETC * self._num_formats)()
-            for i, cf_format in enumerate(self._formats):
-                self._rgfe[i].cfFormat = cf_format
-                self._rgfe[i].tymed = TYMED_HGLOBAL
-                self._rgfe[i].lindex = 0 if cf_format == FMT_FILECONTENTS else -1
-                self._rgfe[i].dwAspect = DVASPECT_CONTENT
+        self._formats = [FMT_SHELLURL, FMT_SHELLURLW, CF_UNICODETEXT, FMT_FILEDESCRIPTORW, FMT_FILECONTENTS, FMT_MOZURL]
+        self._num_formats = len(self._formats)
+        self._rgfe = (FORMATETC * self._num_formats)()
+        for i, cf_format in enumerate(self._formats):
+            self._rgfe[i].cfFormat = cf_format
+            self._rgfe[i].tymed = TYMED_HGLOBAL
+            self._rgfe[i].lindex = 0 if cf_format == FMT_FILECONTENTS else -1
+            self._rgfe[i].dwAspect = DVASPECT_CONTENT
 
     ########################################
     #
@@ -90,18 +162,8 @@ class DataObject(COMObject):
     #
     ########################################
     def GetData(self, this, pfe, pmed):
-#        try:
         pfe = pfe.contents
         pmed = pmed.contents
-
-#        if pfe.cfFormat == FMT_CUSTOM:
-#            data = CustomData(self._cmd_id)
-#            pmed.tymed = TYMED_HGLOBAL
-#            pmed.hGlobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, sizeof(data))
-#            pcontents = kernel32.GlobalLock(pmed.hGlobal)
-#            memmove(pcontents, byref(data), sizeof(data))
-#            kernel32.GlobalUnlock(pmed.hGlobal)
-#            return S_OK
 
         if pfe.cfFormat == FMT_MOZURL:
             data = f'{self._url}\n{self._name}'.encode('utf-16le')
@@ -167,5 +229,26 @@ class DataObject(COMObject):
 ########################################
 #
 ########################################
-def drop_url(url = None, filename = None, cmd_id = None):
-    shell32.SHDoDragDrop(None, DataObject(url, filename, cmd_id), None, DROPEFFECT_COPY, byref(DWORD()))
+def drop_url(url, filename):
+    return shell32.SHDoDragDrop(None, DataObject(url, filename), None, DROPEFFECT_COPY, byref(DWORD()))
+
+########################################
+#
+########################################
+def parse_url_file(filename):
+    with open(filename, 'r') as f:
+        lines = f.readlines()
+    for line in lines[1:]:
+        if line.startswith('URL='):
+            return line[4:].rstrip()
+
+
+if __name__ == '__main__':
+    from winapp.mainwin import *
+
+    ole32.OleInitialize(0)
+    main = MainWin(window_title = 'Drop URL Demo')
+    main.register_message_callback(WM_LBUTTONDOWN,
+        lambda *args: drop_url('https://google.com/', 'Google.url'))
+    main.show()
+    main.run()

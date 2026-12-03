@@ -1,7 +1,10 @@
 ﻿from ctypes import *
 from ctypes.wintypes import *
+from comtypes_min import *
 
-from comtypes_min import GUID, HRESULT, COMMETHOD, IUnknown, BSTR, CreateObject
+#IID_IImageList = GUID('{46EB5926-582E-4017-9FDF-E8998DAA0950}')
+#BHID_SFUIObject = GUID('{3981E225-F559-11D3-8E3A-00C04F6837D5}')
+#CLSID_ExplorerBrowser = '{71F96385-DDD6-48D3-A0C1-AE06E8B055FB}'
 
 shell32 = windll.shell32
 
@@ -13,13 +16,13 @@ REFIID = POINTER(GUID)
 
 class SHITEMID(Structure):
     _fields_ = [
-        ("cb", USHORT),  # The size of identifier, in bytes, including cb itself.
-        ("abID",  BYTE * 1),  # variable-length item identifier
+        ('cb', USHORT),  # The size of identifier, in bytes, including cb itself.
+        ('abID',  BYTE * 1),  # variable-length item identifier
     ]
 
 class ITEMIDLIST(Structure):
     _fields_ = [
-        ("mkid", SHITEMID),
+        ('mkid', SHITEMID),
     ]
 
 PIDL = POINTER(ITEMIDLIST)
@@ -74,76 +77,74 @@ class FOLDERSETTINGS(Structure):
         ('fFlags',            UINT),
     ]
 
-LPFOLDERSETTINGS = LPCFOLDERSETTINGS = POINTER(FOLDERSETTINGS)
-
 class PROPVARIANT_UNION(Union):
     _fields_ = [
-        ("lVal", LONG),
-        ("uhVal", ULARGE_INTEGER),
-        ("boolVal", VARIANT_BOOL),
-        ("pwszVal", LPWSTR),
-        ("puuid", GUID),
+        ('lVal', LONG),
+        ('uhVal', ULARGE_INTEGER),
+        ('boolVal', VARIANT_BOOL),
+        ('pwszVal', LPWSTR),
+        ('puuid', GUID),
     ]
 
 VARTYPE = c_ushort
 
 class PROPVARIANT(Structure):
     _fields_ = [
-        ("vt", VARTYPE),
-        ("reserved1", WORD),
-        ("reserved2", WORD),
-        ("reserved3", WORD),
-        ("union", PROPVARIANT_UNION),
+        ('vt', VARTYPE),
+        ('reserved1', WORD),
+        ('reserved2', WORD),
+        ('reserved3', WORD),
+        ('union', PROPVARIANT_UNION),
     ]
 
 class PROPERTYKEY(Structure):
     _fields_ = [
-        ("fmtid", GUID),
-        ("pid", DWORD),
+        ('fmtid', GUID),
+        ('pid', DWORD),
     ]
 
 class SORTCOLUMN(Structure):
     _fields_ = [
-        ("propkey", PROPERTYKEY),
-        ("direction", INT),  # SORTDIRECTION
+        ('propkey', PROPERTYKEY),
+        ('direction', INT),  # SORTDIRECTION
     ]
 
 class DVTARGETDEVICE(Structure):
     _fields_ = [
-        ("tdSize",              DWORD),
-        ("tdDriverNameOffset",  WORD),
-        ("tdDeviceNameOffset",  WORD),
-        ("tdPortNameOffset",    WORD),
-        ("tdExtDevmodeOffset",  WORD),
-        ("tdData",              (BYTE * 1)),
+        ('tdSize',              DWORD),
+        ('tdDriverNameOffset',  WORD),
+        ('tdDeviceNameOffset',  WORD),
+        ('tdPortNameOffset',    WORD),
+        ('tdExtDevmodeOffset',  WORD),
+        ('tdData',              (BYTE * 1)),
     ]
 
 CLIPFORMAT = WORD
 
 class FORMATETC(Structure):
     _fields_ = [
-        ("cfFormat",    CLIPFORMAT),
-        ("ptd",         POINTER(DVTARGETDEVICE)),
-        ("dwAspect",    DWORD),
-        ("lindex",      LONG),
-        ("tymed",       DWORD),
+        ('cfFormat',    CLIPFORMAT),
+        ('ptd',         POINTER(DVTARGETDEVICE)),
+        ('dwAspect',    DWORD),
+        ('lindex',      LONG),
+        ('tymed',       DWORD),
     ]
 
 class STGMEDIUM(Structure):
     _fields_ = [
-        ("tymed",           DWORD),
-        ("DUMMYUNIONNAME",  LPVOID),
-        ("pUnkForRelease",  POINTER(IUnknown)),
+        ('tymed',           DWORD),
+        ('DUMMYUNIONNAME',  LPVOID),
+        ('pUnkForRelease',  POINTER(IUnknown)),
     ]
 
 # https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileinfow
 class SHFILEINFOW(Structure):
     _fields_ = [
-        ("hIcon",         HICON),
-        ("iIcon",         INT),
-        ("dwAttributes",  DWORD),
-        ("szDisplayName", WCHAR * MAX_PATH),
-        ("szTypeName",    WCHAR * 80),
+        ('hIcon',         HICON),
+        ('iIcon',         INT),
+        ('dwAttributes',  DWORD),
+        ('szDisplayName', WCHAR * MAX_PATH),
+        ('szTypeName',    WCHAR * 80),
     ]
 
 class SHFILEOPSTRUCTW(Structure):
@@ -157,7 +158,6 @@ class SHFILEOPSTRUCTW(Structure):
         ('hNameMappings',           LPVOID),
         ('lpszProgressTitle',       LPCWSTR),
     ]
-
 
 class IContextMenu(IUnknown):
     _case_insensitive_ = True
@@ -195,6 +195,16 @@ class IEnumIDList(IUnknown):
     _iid_ = GUID('{000214F2-0000-0000-C000-000000000046}')
     _idlflags_ = []
 
+class IExplorerBrowser(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID('{dfd3b6b5-c10c-4be9-85f6-a66969f402f6}')
+    _idlflags_ = []
+
+class IExplorerBrowserEvents(IUnknown):
+    _case_insensitive_ = True
+    _iid_ = GUID("{361bbdc7-e6ee-4e13-be58-58e2240c810f}")
+    _idlflags_ = []
+
 class IFolderView(IUnknown):
     _case_insensitive_ = True
     _iid_ = GUID('{cde725b0-ccc9-4519-917e-325d72fab4ce}')
@@ -207,7 +217,12 @@ class IFolderView2(IFolderView):
 
 class IOleWindow(IUnknown):
     _case_insensitive_ = True
-    _iid_ = GUID("{00000114-0000-0000-C000-000000000046}")
+    _iid_ = GUID('{00000114-0000-0000-C000-000000000046}')
+    _idlflags_ = []
+
+class IShellBrowser(IOleWindow):
+    _case_insensitive_ = True
+    _iid_ = GUID('{000214E2-0000-0000-C000-000000000046}')
     _idlflags_ = []
 
 class IShellFolder(IUnknown):
@@ -232,9 +247,8 @@ class IShellView(IOleWindow):
 
 class IShellView2(IShellView):
     _case_insensitive_ = True
-    _iid_ = GUID("{88E39E80-3578-11CF-AE69-08002B2E1262}")
+    _iid_ = GUID('{88E39E80-3578-11CF-AE69-08002B2E1262}')
     _idlflags_ = []
-
 
 IContextMenu._methods_ = [
     COMMETHOD([], HRESULT, 'QueryContextMenu',
@@ -275,7 +289,6 @@ IContextMenu3._methods_ = [
 #        /* [annotation][in] */   _In_  WPARAM wParam,
 #        /* [annotation][in] */   _In_  LPARAM lParam,
 #        /* [annotation][out] */  _Out_opt_  LRESULT *plResult) = 0;
-
     COMMETHOD([], HRESULT, 'HandleMenuMsg2',
         ( ['in'], UINT, 'uMsg' ),
         ( ['in'], WPARAM, 'wParam' ),
@@ -284,54 +297,30 @@ IContextMenu3._methods_ = [
 ]
 
 IDataObject._methods_ = [
-
-#    virtual /* [local] */ HRESULT STDMETHODCALLTYPE GetData(
-#        /* [annotation][unique][in] */_In_  FORMATETC *pformatetcIn,
-#        /* [annotation][out] */_Out_  STGMEDIUM *pmedium) = 0;
     COMMETHOD([], HRESULT, 'GetData',
         ( ['in'], POINTER(FORMATETC), 'pformatetcIn' ),
         ( ['out'], POINTER(STGMEDIUM), 'pmedium' )),
 
-#    virtual /* [local] */ HRESULT STDMETHODCALLTYPE GetDataHere(
-#        /* [annotation][unique][in] */_In_  FORMATETC *pformatetc,
-#        /* [annotation][out][in] */_Inout_  STGMEDIUM *pmedium) = 0;
     COMMETHOD([], HRESULT, 'GetDataHere',
         ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
         ( ['out', 'in'], POINTER(STGMEDIUM), 'pmedium' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE QueryGetData(
-#        /* [unique][in] */ __RPC__in_opt FORMATETC *pformatetc) = 0;
     COMMETHOD([], HRESULT, 'QueryGetData',
         ( ['in'], POINTER(FORMATETC), 'pformatetc' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE GetCanonicalFormatEtc(
-#        /* [unique][in] */ __RPC__in_opt FORMATETC *pformatectIn,
-#        /* [out] */ __RPC__out FORMATETC *pformatetcOut) = 0;
     COMMETHOD([], HRESULT, 'GetCanonicalFormatEtc',
         ( ['in'], POINTER(FORMATETC), 'pformatectIn' ),
         ( ['out'], POINTER(FORMATETC), 'pformatetcOut' )),
 
-#    virtual /* [local] */ HRESULT STDMETHODCALLTYPE SetData(
-#        /* [annotation][unique][in] */ _In_  FORMATETC *pformatetc,
-#        /* [annotation][unique][in] */ _In_  STGMEDIUM *pmedium,
-#        /* [in] */ BOOL fRelease) = 0;
     COMMETHOD([], HRESULT, 'SetData',
         ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
         ( ['in'], POINTER(STGMEDIUM), 'pmedium' ),
         ( ['in'], BOOL, 'fRelease' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE EnumFormatEtc(
-#        /* [in] */ DWORD dwDirection,
-#        /* [out] */ __RPC__deref_out_opt IEnumFORMATETC **ppenumFormatEtc) = 0;
     COMMETHOD([], HRESULT, 'EnumFormatEtc',
         ( ['in'], DWORD, 'dwDirection' ),
         ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenumFormatEtc' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE DAdvise(
-#        /* [in] */ __RPC__in FORMATETC *pformatetc,
-#        /* [in] */ DWORD advf,
-#        /* [unique][in] */ __RPC__in_opt IAdviseSink *pAdvSink,
-#        /* [out] */ __RPC__out DWORD *pdwConnection) = 0;
     COMMETHOD([], HRESULT, 'DAdvise',
         ( ['in'], POINTER(FORMATETC), 'pformatetc' ),
         ( ['in'], DWORD, 'advf' ),
@@ -341,8 +330,6 @@ IDataObject._methods_ = [
     COMMETHOD([], HRESULT, 'DUnadvise',
         ( ['in'], DWORD, 'dwConnection' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE EnumDAdvise(
-#        /* [out] */ __RPC__deref_out_opt IEnumSTATDATA **ppenumAdvise) = 0;
     COMMETHOD([], HRESULT, 'EnumDAdvise',
         ( ['out'], LPVOID, 'ppenumAdvise' )),  # POINTER(POINTER(IEnumSTATDATA))
 ]
@@ -369,25 +356,16 @@ IDropTarget._methods_ = [
 ]
 
 IEnumFORMATETC._methods_ = [
-#    virtual /* [local] */ HRESULT STDMETHODCALLTYPE Next(
-#        /* [in] */ ULONG celt,
-#        /* [annotation] */ _Out_writes_to_(celt,*pceltFetched)  FORMATETC *rgelt,
-#        /* [annotation] */ _Out_opt_  ULONG *pceltFetched) = 0;
     COMMETHOD([], HRESULT, 'Next',
         ( ['in'], ULONG, 'celt' ),
         ( ['in'], POINTER(FORMATETC), 'rgelt' ),
         ( ['in'], POINTER(ULONG), 'pceltFetched' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE Skip(
-#        /* [in] */ ULONG celt) = 0;
     COMMETHOD([], HRESULT, 'Skip',
         ( ['in'], ULONG, 'celt' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE Reset( void) = 0;
     COMMETHOD([], HRESULT, 'Reset'),
 
-#    virtual HRESULT STDMETHODCALLTYPE Clone(
-#        /* [out] */ __RPC__deref_out_opt IEnumFORMATETC **ppenum) = 0;
     COMMETHOD([], HRESULT, 'Clone',
         ( ['out'], POINTER(POINTER(IEnumFORMATETC)), 'ppenum' )),
 ]
@@ -408,8 +386,74 @@ IEnumIDList._methods_ = [
         ( ['out'], LPVOID, 'ppenum' )),
 ]
 
-IFolderView._methods_ = [
+IExplorerBrowser._methods_ = [
+    COMMETHOD([], HRESULT, 'Initialize',
+        ( ['in'], HWND, 'hwndParent' ),
+        ( ['in'], POINTER(RECT), 'prc' ),
+        ( ['in'], POINTER(FOLDERSETTINGS), 'pfs' )),
 
+    COMMETHOD([], HRESULT, 'Destroy'),
+
+    COMMETHOD([], HRESULT, 'SetRect',
+        ( ['in'], POINTER(HANDLE), 'phdwp' ),  # HDWP *phdwp
+        ( ['in'], RECT, 'rcBrowser' )),
+
+    COMMETHOD([], HRESULT, 'SetPropertyBag',
+        ( ['in'], LPCWSTR, 'pszPropertyBag' )),
+
+    COMMETHOD([], HRESULT, 'SetEmptyText',
+        ( ['in'], LPCWSTR, 'pszEmptyText' )),
+
+    COMMETHOD([], HRESULT, 'SetFolderSettings',
+        ( ['in'], POINTER(FOLDERSETTINGS), 'pfs' )),
+
+    COMMETHOD([], HRESULT, 'Advise',
+        ( ['in'], POINTER(IExplorerBrowserEvents), 'psbe' ),  #
+        ( ['out'], POINTER(DWORD), 'pdwCookie' )),
+
+    COMMETHOD([], HRESULT, 'Unadvise',
+        ( ['in'], DWORD, 'dwCookie' )),
+
+    COMMETHOD([], HRESULT, 'SetOptions',
+        ( ['in'], DWORD, 'dwFlag' )),
+
+    COMMETHOD([], HRESULT, 'GetOptions',
+        ( ['out'], POINTER(DWORD), 'pdwFlag' )),  # EXPLORER_BROWSER_OPTIONS
+
+    COMMETHOD([], HRESULT, 'BrowseToIDList',
+        ( ['in'], PIDL, 'pidl' ),  # PCUIDLIST_RELATIVE
+        ( ['in'], UINT, 'uFlags' )),
+
+    COMMETHOD([], HRESULT, 'BrowseToObject',
+        ( ['in'], POINTER(IUnknown), 'punk' ),
+        ( ['in'], UINT, 'uFlags' )),
+
+    COMMETHOD([], HRESULT, 'FillFromObject',
+        ( ['in'], POINTER(IUnknown), 'punk' ),
+        ( ['in'], DWORD, 'dwFlags' )),  # EXPLORER_BROWSER_FILL_FLAGS
+
+    COMMETHOD([], HRESULT, 'RemoveAll'),
+
+    COMMETHOD([], HRESULT, 'GetCurrentView',
+        ( ['in'], REFIID, 'riid' ),
+        ( ['in'], POINTER(POINTER(IShellView)), 'ppv' )),
+]
+
+IExplorerBrowserEvents._methods_ = [
+    COMMETHOD([], HRESULT, 'OnNavigationPending',
+        ( ['in'], PIDL, 'pidlFolder' )),  # PCIDLIST_ABSOLUTE
+
+    COMMETHOD([], HRESULT, 'OnViewCreated',
+        ( ['in'], POINTER(IShellView), 'psv' )),
+
+    COMMETHOD([], HRESULT, 'OnNavigationComplete',
+        ( ['in'], PIDL, 'pidlFolder' )),  # PCIDLIST_ABSOLUTE
+
+    COMMETHOD([], HRESULT, 'OnNavigationFailed',
+        ( ['in'], PIDL, 'pidlFolder' )),  # PCIDLIST_ABSOLUTE
+]
+
+IFolderView._methods_ = [
 #    virtual HRESULT STDMETHODCALLTYPE GetCurrentViewMode(
 #        /* [out] */ __RPC__out UINT *pViewMode) = 0;
     COMMETHOD([], HRESULT, 'GetCurrentViewMode',
@@ -422,7 +466,7 @@ IFolderView._methods_ = [
 #        /* [in] */ __RPC__in REFIID riid,
 #        /* [iid_is][out] */ __RPC__deref_out_opt void **ppv) = 0;
     COMMETHOD([], HRESULT, 'GetFolder',
-        ( ['in'], POINTER(GUID), 'riid' ),
+        ( ['in'], REFIID, 'riid' ),
         ( ['in'], LPVOID, 'ppv' )),
 
 #    virtual HRESULT STDMETHODCALLTYPE Item(
@@ -445,7 +489,7 @@ IFolderView._methods_ = [
 #        /* [iid_is][out] */ __RPC__deref_out_opt void **ppv) = 0;
     COMMETHOD([], HRESULT, 'Items',
         ( ['in'], UINT, 'uFlags' ),
-        ( ['in'], POINTER(GUID), 'riid' ),
+        ( ['in'], REFIID, 'riid' ),
         ( ['out'], LPVOID, 'ppv' )),
 
 #    virtual HRESULT STDMETHODCALLTYPE GetSelectionMarkedItem(
@@ -621,11 +665,65 @@ IFolderView2._methods_ = [
 LPFNSVADDPROPSHEETPAGE = LPVOID
 
 IOleWindow._methods_ = [
-    COMMETHOD([], HRESULT, "GetWindow",
+    COMMETHOD([], HRESULT, 'GetWindow',
         (['out'], POINTER(HWND), 'phwnd')),
 
-    COMMETHOD([], HRESULT, "ContextSensitiveHelp",
+    COMMETHOD([], HRESULT, 'ContextSensitiveHelp',
         (['in'], BOOL, 'fEnterMode'))
+]
+
+IShellBrowser._methods_ = [
+    COMMETHOD([], HRESULT, 'InsertMenusSB',
+        ( ['in'], HMENU, 'hmenuShared' ),
+        ( ['in'], LPVOID, 'lpMenuWidths' )),  # LPOLEMENUGROUPWIDTHS
+
+    COMMETHOD([], HRESULT, 'SetMenuSB',
+        ( ['in'], HMENU, 'hmenuShared' ),
+        ( ['in'], HANDLE, 'holemenuRes' ),  # HOLEMENU
+        ( ['in'], HWND, 'hwndActiveObject' )),
+
+    COMMETHOD([], HRESULT, 'RemoveMenusSB',
+        ( ['in'], HMENU, 'hmenuShared' )),
+
+    COMMETHOD([], HRESULT, 'SetStatusTextSB',
+        ( ['in'], LPCWSTR, 'pszStatusText' )),
+
+    COMMETHOD([], HRESULT, 'EnableModelessSB',
+        ( ['in'], BOOL, 'fEnable' )),
+
+    COMMETHOD([], HRESULT, 'TranslateAcceleratorSB',
+        ( ['in'], POINTER(MSG), 'pmsg' ),
+        ( ['in'], WORD, 'wID' )),
+
+    COMMETHOD([], HRESULT, 'BrowseObject',
+        ( ['in'], PIDL, 'pidl' ),  # PCUIDLIST_RELATIVE
+        ( ['in'], UINT, 'wFlags' )),
+
+    COMMETHOD([], HRESULT, 'GetViewStateStream',
+        ( ['in'], DWORD, 'grfMode' ),
+        ( ['out'], LPVOID, 'ppStrm' )),  # IStream **ppStrm
+
+    COMMETHOD([], HRESULT, 'GetControlWindow',
+        ( ['in'], UINT, 'id' ),
+        ( ['out'], POINTER(HWND), 'phwnd' )),
+
+    COMMETHOD([], HRESULT, 'SendControlMsg',
+        ( ['in'], UINT, 'id' ),
+        ( ['in'], UINT, 'uMsg' ),
+        ( ['in'], WPARAM, 'wParam' ),
+        ( ['in'], LPARAM, 'lParam' ),
+        ( ['out'], POINTER(LPARAM), 'pret' )),  # LRESULT *pret
+
+    COMMETHOD([], HRESULT, 'QueryActiveShellView',
+        ( ['out'], POINTER(POINTER(IShellView)), 'ppshv' )),
+
+    COMMETHOD([], HRESULT, 'OnViewWindowActive',
+        ( ['in'], POINTER(IShellView), 'pshv' )),
+
+    COMMETHOD([], HRESULT, 'SetToolbarItems',
+        ( ['in'], LPVOID, 'lpButtons' ),  # LPTBBUTTONSB
+        ( ['in'], UINT, 'nButtons' ),
+        ( ['in'], UINT, 'uFlags' )),
 ]
 
 IShellFolder._methods_ = [
@@ -841,26 +939,17 @@ IShellView._methods_ = [
 
     COMMETHOD([], HRESULT, 'Refresh'),
 
-#    virtual HRESULT STDMETHODCALLTYPE CreateViewWindow(
-#        /* [unique][in] */ __RPC__in_opt IShellView *psvPrevious,
-#        /* [in] */ __RPC__in LPCFOLDERSETTINGS pfs,
-#        /* [in] */ __RPC__in_opt IShellBrowser *psb,
-#        /* [in] */ __RPC__in RECT *prcView,
-#        /* [out] */ __RPC__deref_out_opt HWND *phWnd) = 0;
     COMMETHOD([], HRESULT, 'CreateViewWindow',
         ( ['in'], POINTER(IShellView), 'psvPrevious' ),
-        ( ['in'], LPCFOLDERSETTINGS, 'pfs' )   ,
-        ( ['in'], LPVOID, 'psb' ),  # POINTER(IShellBrowser)
+        ( ['in'], POINTER(FOLDERSETTINGS), 'pfs' )   ,
+        ( ['in'], POINTER(IShellBrowser), 'psb' ),
         ( ['in'], POINTER(RECT), 'prcView' ),
-        ( ['in'], POINTER(HWND), 'phWnd' )),
+        ( ['out'], POINTER(HWND), 'phWnd' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE DestroyViewWindow( void) = 0;
     COMMETHOD([], HRESULT, 'DestroyViewWindow'),
 
-#    virtual HRESULT STDMETHODCALLTYPE GetCurrentInfo(
-#        /* [out] */ __RPC__out LPFOLDERSETTINGS pfs) = 0;
     COMMETHOD([], HRESULT, 'GetCurrentInfo',
-        ( ['in'], LPFOLDERSETTINGS, 'pfs' )),
+        ( ['out'], POINTER(FOLDERSETTINGS), 'pfs' )),
 
     COMMETHOD([], HRESULT, 'AddPropertySheetPages',
         ( ['in'], DWORD, 'dwReserved' ),
@@ -873,23 +962,15 @@ IShellView._methods_ = [
         ( ['in'], PIDL, 'pidlItem' ),  # PCUITEMID_CHILD
         ( ['in'], UINT, 'uFlags' )),
 
-#    virtual HRESULT STDMETHODCALLTYPE GetItemObject(
-#        /* [in] */ UINT uItem,
-#        /* [in] */ __RPC__in REFIID riid,
-#        /* [iid_is][out] */ __RPC__deref_out_opt void **ppv) = 0;
     COMMETHOD([], HRESULT, 'GetItemObject',
         ( ['in'], UINT, 'uItem' ),
-        ( ['in'], POINTER(GUID), 'riid' ),
-        ( ['in'], LPVOID, 'ppv' )),
-#        ( ['in'], POINTER(IContextMenu), 'ppv' )),
+        ( ['in'], REFIID, 'riid' ),
+        ( ['out'], LPVOID, 'ppv' )),
 ]
 
 IShellView2._methods_ = [
-#    virtual HRESULT STDMETHODCALLTYPE GetView(
-#        /* [out][in] */ __RPC__inout SHELLVIEWID *pvid,
-#        /* [in] */ ULONG uView) = 0;
     COMMETHOD([], HRESULT, 'GetView',
-        ( ['in'], POINTER(GUID), 'pvid' ),
+        ( ['in'], POINTER(GUID), 'pvid' ),  # SHELLVIEWID *pvid
         ( ['in'], ULONG, 'uView' )),
 
     COMMETHOD([], HRESULT, 'CreateViewWindow2',
@@ -905,9 +986,7 @@ IShellView2._methods_ = [
 ]
 
 #ole32.RegisterDragDrop.argtypes = (HWND, POINTER(IDropTarget))
-
 #ole32.DoDragDrop.argtypes = (POINTER(IDataObject), POINTER(IDropSource), DWORD, LPDWORD)
-
 #ole32.ReleaseStgMedium.argtypes = (POINTER(STGMEDIUM),)
 
 shell32.SHFileOperationW.argtypes = (POINTER(SHFILEOPSTRUCTW),)
@@ -960,5 +1039,23 @@ shell32.ILIsParent.restype = BOOL
 shell32.ILRemoveLastID.argtypes = (PIDL,)
 shell32.ILRemoveLastID.restype = BOOL
 
-IID_IImageList = GUID('{46EB5926-582E-4017-9FDF-E8998DAA0950}')
-#BHID_SFUIObject = GUID('{3981E225-F559-11D3-8E3A-00C04F6837D5}')
+if __name__ == '__main__':
+    """ A minimal custom Explorer """
+
+    from winapp.mainwin import *
+
+    main = MainWin(window_title = 'MyExplorer', class_style = 0)
+
+    browser = CoCreateInstance(GUID(CLSID_ExplorerBrowser), IExplorerBrowser, clsctx = CLSCTX_ALL)
+    browser.SetOptions(EBO_SHOWFRAMES | EBO_NOWRAPPERWINDOW | EBO_NOPERSISTVIEWSTATE)
+    browser.Initialize(main.hwnd, None, byref(FOLDERSETTINGS(FVM_DETAILS, FWF_AUTOARRANGE | FWF_NOWEBVIEW)))
+
+    pidl_this_pc = PIDL()
+    shell32.SHParseDisplayName('::' + CLSID_ThisPC, 0, byref(pidl_this_pc), 0, None)
+    browser.BrowseToIDList(pidl_this_pc, SBSP_ABSOLUTE)
+
+    main.register_message_callback(WM_SIZE, lambda hwnd, wparam, lparam:
+        browser.SetRect(None, RECT(0, 0, lparam & 0xFFFF, (lparam >> 16) & 0xFFFF)))
+
+    main.show()
+    main.run()
