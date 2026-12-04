@@ -14,10 +14,10 @@ del "dist\%APP_NAME%-portable-x64.7z" 2>nul
 
 REM OPTIONAL: "Compile" winapp constants and functions - saves some KB of memory and speeds up app loading.
 rd /s /q "%TMP%\winapp" 2>nul
-for /F "delims=" %%a in ('python -c "import winapp;print(winapp.__path__[0])"') do set "DIR=%%a"
-xcopy /e "%DIR%" "%TMP%\winapp\" >nul
-python compile_const.py "%TMP%\winapp" "%APP_DIR%"
-python compile_dlls.py "%TMP%\winapp" "%APP_DIR%"
+for /F "delims=" %%a in ('python -c "import winapp;print(winapp.__path__[0])"') do set "WINAPP_DIR=%%a"
+xcopy /e "%WINAPP_DIR%" "%TMP%\winapp\" >nul
+python "%WINAPP_DIR%\utils\compile_const.py" "%TMP%\winapp" "%APP_DIR%"
+python "%WINAPP_DIR%\utils\compile_dlls.py" "%TMP%\winapp" "%APP_DIR%"
 
 echo.
 echo ****************************************
@@ -29,7 +29,8 @@ echo.
 echo ****************************************
 echo Copying resources...
 echo ****************************************
-copy "..\webview2\native\win-amd64\webview2_loader.dll" "dist\%APP_NAME%\%DATA_DIR%\"
+for /F "delims=" %%a in ('python -c "import webview2;print(webview2.__path__[0])"') do set "WEBVIEW2_DIR=%%a"
+copy "%WEBVIEW2_DIR%\native\win-amd64\webview2_loader.dll" "dist\%APP_NAME%\%DATA_DIR%\"
 
 echo.
 echo ****************************************
