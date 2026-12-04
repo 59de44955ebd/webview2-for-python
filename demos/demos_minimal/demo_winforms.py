@@ -1,9 +1,5 @@
-import clr
-import System
-clr.AddReference('System.Windows.Forms')
-import System.Windows.Forms as WinForms
+from webview2.embed.winforms import *
 from System.Drawing import Size
-from webview2.embed.winforms import WebView2
 
 main = WinForms.Form()
 main.Text = 'WebView2'

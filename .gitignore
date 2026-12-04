@@ -13,4 +13,5 @@ profile/
 /releases/
 /stuff/
 _backup.rar
+/build/
 /*.egg-info

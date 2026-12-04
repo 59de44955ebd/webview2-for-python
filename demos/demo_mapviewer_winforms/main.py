@@ -1,17 +1,12 @@
 import os
 import sys
 
-import clr
-import System
-clr.AddReference('System.Windows.Forms')
-import System.Windows.Forms as WinForms
-from System.Drawing import Color, Icon, Size
-
 from webview2.embed.winforms import *
+from System.Drawing import Color, Icon, Size
 
 from winapp.const import *
 from winapp.dlls import kernel32, user32
-from winapp.themes import * #reg_should_use_dark_mode, dwm_use_dark_mode, uxtheme
+from winapp.themes import *
 from winapp.window import *
 
 APP_NAME = 'MapViewer'
