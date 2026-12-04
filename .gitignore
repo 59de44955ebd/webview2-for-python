@@ -1,5 +1,7 @@
-/build/
-/dist/
+/demos/build/
+/demos/dist/
+/demos/_make_all.cmd
+/demos/*.spec
 /loader/*.user
 /loader/.vs/
 /loader/packages/
@@ -10,6 +12,5 @@
 profile/
 /releases/
 /stuff/
-/_make_all.cmd
-/*.spec
 _backup.rar
+/*.egg-info

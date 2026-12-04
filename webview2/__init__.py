@@ -1,3 +1,12 @@
+"""
+WebView2 for Python in Windows.
+
+Simplified and reduced version of the comtypes package.
+"""
+
+__version__ = "0.1.0"
+__author__ = '59de44955ebd'
+
 import json
 import os
 import time

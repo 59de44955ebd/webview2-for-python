@@ -11,8 +11,24 @@ WebView2 controls can be embedded into anything that has a window handle (HWND).
 * [PyQt6](https://pypi.org/project/PyQt6/)
 * [PySide6](https://pypi.org/project/PySide6/)
 
-Toolkit `WinApp`, which is included in the repository as submodule, can be used to create relatively small standalone applications without external dependancies.
+## Setup
 
+```
+pip install git+https://github.com/59de44955ebd/webview2-for-python.git
+```
+
+**Optional:**  
+
+Package `winapp` can be used to create relatively small standalone applications without external dependancies. It can be installed using:  
+
+```
+pip install git+https://github.com/59de44955ebd/winapp.git
+```
+
+If you want to compile `.rc` resource files (without Visual Studio), you can download this `.zip` file: 
+```
+https://github.com/59de44955ebd/winapp/releases/download/tools/tools.zip
+```
 ## Minimal Examples
 
 * WinApp:
