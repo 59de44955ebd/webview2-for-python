@@ -1,4 +1,7 @@
 from webview2 import *
+import clr
+import System
+clr.AddReference('System.Windows.Forms')
 import System.Windows.Forms as WinForms
 
 
@@ -24,3 +27,13 @@ class WebView2(WebView2):
         self.control.Resize += on_resize
 
         main.Controls.Add(self.control)
+
+
+if __name__ == "__main__":
+    from System.Drawing import Size
+
+    main = WinForms.Form()
+    main.Text = 'WebView2'
+    main.Size = Size(1024, 768)
+    webview = WebView2(main, url = 'https://startpage.com/')
+    WinForms.Application.Run(main)

@@ -40,3 +40,13 @@ class WebView2(WebView2):
     def __init__(self, *args, **kwargs):
         self.widget = WebView2Widget(self)
         super().__init__(int(self.widget.winId()), *args, **kwargs)
+
+
+if __name__ == "__main__":
+    from PyQt5.QtWidgets import QApplication
+
+    app = QApplication([])
+    webview = WebView2(url = 'https://startpage.com/')
+    webview.widget.resize(1024, 768)
+    webview.widget.show()
+    app.exec()

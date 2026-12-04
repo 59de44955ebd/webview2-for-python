@@ -1,14 +1,4 @@
-"""
-WebView2 can be loaded directly into any WinApp window (e.g. a MainWin)
-by specifying its HWND, and then be resized whenever the container window
-was resized.
-
-Therefor this wrapper here is purely optional, it creates an additional
-window into which a webview is loaded, and then automatically resizes
-the webview when this window is resized.
-"""
 from webview2 import *
-
 from winapp.const import WM_SIZE, WM_CLOSE
 
 
