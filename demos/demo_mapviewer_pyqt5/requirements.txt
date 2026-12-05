@@ -1,0 +1,3 @@
+pyqt5
+git+https://github.com/59de44955ebd/winapp.git
+git+https://github.com/59de44955ebd/webview2-for-python.git

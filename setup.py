@@ -2,8 +2,8 @@ from setuptools import setup
 
 setup(
     name='webview2',
-    version='0.1.0',
-    description='Simplified and reduced version of the comtypes package',
+    version='0.2.0',
+    description='Python binding to Microsoft Edge WebView2',
     url='https://github.com/59de44955ebd/webview2',
     author='59de44955ebd',
     packages=[

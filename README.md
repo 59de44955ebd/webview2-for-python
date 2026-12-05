@@ -1,8 +1,8 @@
 # WebView2-for-Python
 
-WebView2-for-Python is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium. It does not implement the complete API, but mayor parts of it (see [interfaces.py](src/webview2/interfaces.py) for all implemented classes). WebView2-for-Python depends on [comtypes_min](https://github.com/59de44955ebd/comtypes_min), a simplified and reduced version of the comtypes package.
+WebView2-for-Python (`webview2` as package name) is a pure Python binding to [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2), a webview control for Windows 11 based on recent versions of Chrome/Chromium. It does not implement the complete API, but mayor parts of it (see [interfaces.py](src/webview2/interfaces.py) for all implemented classes). `webview2` depends either on [comtypes](https://pypi.org/project/comtypes/) or on [comtypes_min](https://github.com/59de44955ebd/comtypes_min), a simplified and reduced version of the comtypes package that is easier to integrate into (frozen) standalone desktop applications.
 
-WebView2 controls can be embedded into anything that has a window handle (HWND). For the following GUI toolkits simple [wrappers](src/webview2/embed) are provided:
+`webview2` controls can be embedded into anything that has a window handle (HWND). For the following GUI toolkits simple [wrappers](src/webview2/embed) are provided:
 
 * [WinApp](https://github.com/59de44955ebd/winapp) (my own simple Windows API GUI toolkit with dark mode support)
 * [Windows Forms](https://pypi.org/project/pythonnet/) (via pythonnet)
@@ -147,7 +147,7 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
   webview_instance.connect(EVENT.DOM_CONTENT_LOADED, on_dom_content_loaded)
   ...
   ```
-  Currently 42 event types are available. `WEBVIEW_READY` is the only event that only passes the emitter - i.e. the WebView2 instance - to the provided callback, for all other events the 3 arguments `emitter, sender, args` are passed:
+  Currently 42 event types are available. `WEBVIEW_READY` is the only event that only passes the emitter - i.e. the `WebView2` instance - to the provided callback, for all other events the 3 arguments `emitter, sender, args` are passed:
   * `emitter` is the wrapped instance that emitted the event (either a `WebView2` or `Frame` instance).
   * `sender` is the responsible COM object, e.g. `ICoreWebView2` or `ICoreWebView2Controller`.
   * `args` depends on the event, see [handlers.py](src/webview2/handlers.py). For the `FRAME_CREATED` event `args` will be a wrapped `Frame` instance.
@@ -163,7 +163,7 @@ There is no full documention yet. For the Python API check out [\_\_init\_\_.py]
 
 * `ICoreWebView2Profile` is wrapped by class `Profile`. The current profile is available via `webview_instance.profile`.
 
-* The host object API is hard/impossible to implement for Python. WebView2-for-Python instead allows to `expose` Python functions which are then available as methods of a global `python` object inside the JS world. This is implemented by using the Web Message API and JS code that is (optionally) injected into every web page.
+* The host object API is hard/impossible to implement for Python. `webview2` instead allows to `expose` Python functions which are then available as methods of a global `python` object inside the JS world. This is implemented by using the [Web Messaging API](https://learn.microsoft.com/en-us/microsoft-edge/webview2/how-to/communicate-btwn-web-native) and JS code that is (optionally) injected into every web page.
   ```python
   # python
   webview_instance.expose('sum', lambda *args: sum(args))

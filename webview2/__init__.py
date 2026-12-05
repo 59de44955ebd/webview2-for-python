@@ -1,7 +1,7 @@
 """
-WebView2 for Python in Windows.
+WebView2 for Python.
 
-Simplified and reduced version of the comtypes package.
+Python binding to Microsoft Edge WebView2.
 """
 
 __version__ = "0.1.0"

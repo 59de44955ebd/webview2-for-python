@@ -24,7 +24,7 @@ echo.
 echo ****************************************
 echo Running pyinstaller...
 echo ****************************************
-pyinstaller --noupx -w -n "%APP_NAME%" -i "%ICON%" -D "%APP_DIR%\main.py" -p "%TMP%" --contents-directory %DATA_DIR%
+pyinstaller --noupx -w -n "%APP_NAME%" -i "%ICON%" -D "%APP_DIR%\main.py" -p "%TMP%" --exclude-module comtypes --contents-directory %DATA_DIR%
 
 ren "dist\%APP_NAME%\%APP_NAME%.exe" "%EXE_NAME%"
 

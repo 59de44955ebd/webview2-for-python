@@ -1,9 +1,14 @@
 from ctypes import *
 from ctypes.wintypes import *
 
-from comtypes_min import IUnknown, GUID, COMObject, COMMETHOD, HRESULT
-from comtypes_min.automation import VARIANT, IDispatch, VT_DISPATCH
-from comtypes_min.lib.istream import *
+try:
+    from comtypes_min import IUnknown, GUID, COMObject, COMMETHOD, HRESULT
+    from comtypes_min.automation import VARIANT, IDispatch, VT_DISPATCH
+except:
+    from comtypes import IUnknown, GUID, COMObject, COMMETHOD, HRESULT
+    from comtypes.automation import VARIANT, IDispatch, VT_DISPATCH
+
+from .istream import *
 
 TRUE = 1
 FALSE = 0

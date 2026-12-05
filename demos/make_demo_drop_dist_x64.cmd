@@ -23,7 +23,7 @@ echo.
 echo ****************************************
 echo Running pyinstaller...
 echo ****************************************
-pyinstaller --noupx -w -n "%APP_NAME%" -i "%ICON%" -D "%APP_DIR%\main.py" -p "%TMP%" --contents-directory %DATA_DIR%
+pyinstaller --noupx -w -n "%APP_NAME%" -i "%ICON%" -D "%APP_DIR%\main.py" -p "%TMP%" --exclude-module comtypes --contents-directory %DATA_DIR%
 
 echo.
 echo ****************************************
@@ -36,19 +36,24 @@ echo.
 echo ****************************************
 echo Optimizing dist folder...
 echo ****************************************
-del "dist\%APP_NAME%\%DATA_DIR%\api-ms-win-*.dll"
-del "dist\%APP_NAME%\%DATA_DIR%\ucrtbase.dll"
-del "dist\%APP_NAME%\%DATA_DIR%\VCRUNTIME140.dll"
+del "dist\%APP_NAME%\%DATA_DIR%\api-ms-win-*.dll" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\ucrtbase.dll" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\VCRUNTIME140.dll" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\VCRUNTIME140_1.dll" 2>nul
 
-del "dist\%APP_NAME%\%DATA_DIR%\select.pyd
-del "dist\%APP_NAME%\%DATA_DIR%\_socket.pyd
-del "dist\%APP_NAME%\%DATA_DIR%\_bz2.pyd
-del "dist\%APP_NAME%\%DATA_DIR%\_lzma.pyd"
-
-del "dist\%APP_NAME%\%DATA_DIR%\libcrypto-3.dll"
-del "dist\%APP_NAME%\%DATA_DIR%\unicodedata.pyd"
-del "dist\%APP_NAME%\%DATA_DIR%\_decimal.pyd"
-del "dist\%APP_NAME%\%DATA_DIR%\_hashlib.pyd"
+del "dist\%APP_NAME%\%DATA_DIR%\libcrypto-3.dll" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\libssl-3.dll" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\select.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\unicodedata.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_bz2.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_decimal.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_hashlib.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_lzma.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_queue.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_socket.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_wmi.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_ssl.pyd" 2>nul
+del "dist\%APP_NAME%\%DATA_DIR%\_zstd.pyd" 2>nul
 
 call :create_7z
 
