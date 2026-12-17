@@ -63,7 +63,7 @@ if tar is None:
     sys.exit(1)
 
 main = MainWin(
-    window_title = APP_NAME,
+    window_text = APP_NAME,
     h_icon = user32.LoadIconW(HMOD_RESOURCES, LPCWSTR(1)),
 )
 

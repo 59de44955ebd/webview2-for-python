@@ -62,7 +62,7 @@ class Main(MainWin):
         }
 
         super().__init__(
-            window_title = APP_NAME,
+            window_text = APP_NAME,
             style = WS_OVERLAPPEDWINDOW, # | WS_VISIBLE,
             h_accel = user32.LoadAcceleratorsW(HMOD_RESOURCES, LPCWSTR(1)),
             h_icon = user32.LoadIconW(HMOD_RESOURCES, LPCWSTR(1)),

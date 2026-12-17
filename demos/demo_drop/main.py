@@ -43,7 +43,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 """
 
-main = MainWin(window_title = 'Drop demo')
+main = MainWin(window_text = 'Drop demo')
 
 webview = WebView2(
     main,
@@ -64,7 +64,7 @@ def on_web_message_received(emitter, sender, args):
     if data == 'files_dropped':
         additional_objects = args.get_AdditionalObjects()
         files = [additional_objects.GetValueAtIndex(i).get_Path() for i in range(additional_objects.get_Count())]
-        show_message_box(text = "\n".join(files), window_title = 'Dropped Items:')
+        show_message_box(text = "\n".join(files), window_text = 'Dropped Items:')
 
 webview.connect(EVENT.WEB_MESSAGE_RECEIVED, on_web_message_received)
 

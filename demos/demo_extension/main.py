@@ -11,7 +11,7 @@ APP_DIR = os.path.dirname(__file__)
 # so the same code would also work for extensions without pub key in their manifest.
 extension_id = None
 
-main = MainWin(window_title = 'Extension Demo')
+main = MainWin(window_text = 'Extension Demo')
 
 # Visible main webview
 webview = WebView2(

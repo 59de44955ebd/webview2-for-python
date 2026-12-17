@@ -5,7 +5,7 @@ from webview2.embed.winapp import *
 
 IS_FROZEN = getattr(sys, 'frozen', False)
 
-main = MainWin(window_title = 'Notification Demo')
+main = MainWin(window_text = 'Notification Demo')
 
 webview = WebView2(
     main,
