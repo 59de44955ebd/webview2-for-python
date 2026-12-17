@@ -203,7 +203,7 @@ class Main(MainWin):
     #
     ########################################
     def about(self):
-        show_message_box(
+        show_message_box_themed(
             self.hwnd,
             (
                 f'{APP_NAME}\n\nA simple demo based on Python, WinAPI and WebView2.\n\n'

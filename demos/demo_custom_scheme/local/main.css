@@ -323,9 +323,9 @@ button.wmt {
 .fix .mapsImagerySceneScene__root {
 	filter: invert(1);
 }
-div[style*="background-color: white"] {
+#pano div[style*="background-color: white"] {
 	display: none !important;
 }
-div[style*="z-index: 1000"] {
+#pano div[style*="z-index: 1000"] {
 	display: none !important;
 }

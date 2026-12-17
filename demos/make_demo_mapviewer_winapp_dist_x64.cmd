@@ -17,16 +17,25 @@ REM OPTIONAL: "Compile" winapp constants and functions - saves some KB of memory
 rd /s /q "%TMP%\winapp" 2>nul
 for /F "delims=" %%a in ('python -c "import winapp;print(winapp.__path__[0])"') do set "WINAPP_DIR=%%a"
 xcopy /e "%WINAPP_DIR%" "%TMP%\winapp\" >nul
-python "%WINAPP_DIR%\utils\compile_const.py" "%TMP%\winapp" "%APP_DIR%"
-python "%WINAPP_DIR%\utils\compile_dlls.py" "%TMP%\winapp" "%APP_DIR%"
+python -m winapp.tools.compile_const "%TMP%\winapp" "%APP_DIR%"
+python -m winapp.tools.compile_dlls "%TMP%\winapp" "%APP_DIR%"
 
 echo.
 echo ****************************************
 echo Running pyinstaller...
 echo ****************************************
-pyinstaller --noupx -w -n "%APP_NAME%" -i %ICON% -r "%APP_DIR%\resources.dll" -D "%APP_DIR%\main.py" -p "%TMP%" --exclude-module comtypes --contents-directory %DATA_DIR%
+pyinstaller --noupx -w -n "%APP_NAME%" -i %ICON% -r "%APP_DIR%\resources.dll" -D "%APP_DIR%\main.py" -p "%TMP%" --contents-directory %DATA_DIR% ^
+--exclude-module comtypes ^
+--exclude-module calendar ^
+--exclude-module compression ^
+--exclude-module email ^
+--exclude-module http ^
+--exclude-module inspect ^
+--exclude-module urllib ^
+--exclude-module zipfile
 
 ren "dist\%APP_NAME%\%APP_NAME%.exe" "%EXE_NAME%"
+rd /s /q "%TMP%\winapp" 2>nul
 
 echo.
 echo ****************************************

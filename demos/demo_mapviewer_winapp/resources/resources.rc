@@ -1,6 +1,9 @@
 #include "windows.h"
 #include "resources.h"
 
+#include "accels.rc"
+#include "menu.rc"
+
 1 ICON "app.ico"
 
 1 VERSIONINFO
